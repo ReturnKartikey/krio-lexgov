@@ -27,16 +27,16 @@ export function OrderCardSkeleton() {
     <div className="p-4 sm:p-6 rounded-xl sm:rounded-2xl bg-white border border-brivo-navy/10 space-y-3.5 shadow-sm">
       {/* Header: Upper Tags (Left) & Penalty Amount (Right) */}
       <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <Skeleton className="h-5 w-24 rounded-md" />
-          <Skeleton className="h-5 w-20 rounded-md" />
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+          <Skeleton className="h-5 w-24 rounded" />
+          <Skeleton className="h-5 w-20 rounded" />
           <Skeleton className="h-4 w-28 rounded" />
         </div>
-        <Skeleton className="h-6 w-24 rounded-md shrink-0" />
+        <Skeleton className="h-5 sm:h-6 w-24 rounded shrink-0" />
       </div>
 
       {/* Title & Summary */}
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Skeleton className="h-5 w-4/5 rounded" />
         <Skeleton className="h-4 w-full rounded" />
         <Skeleton className="h-4 w-2/3 rounded" />
@@ -46,12 +46,12 @@ export function OrderCardSkeleton() {
       <div className="pt-3.5 border-t border-brivo-navy/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Skeleton className="h-4 w-16 rounded" />
-          <Skeleton className="h-5 w-24 rounded" />
-          <Skeleton className="h-5 w-28 rounded" />
+          <Skeleton className="h-4 w-28 rounded" />
+          <Skeleton className="h-4 w-24 rounded" />
         </div>
         <div className="flex items-center gap-2">
-          <Skeleton className="h-8 w-16 rounded-full" />
-          <Skeleton className="h-8 w-28 rounded-full" />
+          <Skeleton className="h-8 w-20 rounded-lg sm:rounded-full" />
+          <Skeleton className="h-8 w-24 rounded-lg sm:rounded-full" />
         </div>
       </div>
     </div>
@@ -65,25 +65,27 @@ export function TableRowSkeleton({ count = 5 }: { count?: number }) {
   return (
     <>
       {Array.from({ length: count }).map((_, i) => (
-        <tr key={i} className="border-b border-brivo-navy/5">
-          <td className="px-5 py-4">
+        <tr key={i} className="border-b border-brivo-navy/5 h-[49px]">
+          <td className="px-5 py-3.5 w-36 whitespace-nowrap">
             <Skeleton className="h-4 w-24 rounded" />
           </td>
-          <td className="px-5 py-4">
-            <Skeleton className="h-4 w-24 rounded" />
-          </td>
-          <td className="px-5 py-4 space-y-1.5 max-w-md">
-            <Skeleton className="h-4 w-5/6 rounded" />
-            <Skeleton className="h-3 w-1/2 rounded" />
-          </td>
-          <td className="px-5 py-4">
+          <td className="px-5 py-3.5 w-32 whitespace-nowrap">
             <Skeleton className="h-4 w-20 rounded" />
           </td>
-          <td className="px-5 py-4 text-right">
-            <Skeleton className="h-4 w-24 ml-auto rounded" />
+          <td className="px-5 py-3.5 w-auto">
+            <Skeleton className="h-4 w-4/5 rounded" />
           </td>
-          <td className="px-5 py-4 text-right">
-            <Skeleton className="h-7 w-16 ml-auto rounded-md" />
+          <td className="px-5 py-3.5 w-32 whitespace-nowrap">
+            <Skeleton className="h-4 w-20 rounded" />
+          </td>
+          <td className="px-5 py-3.5 w-36 text-right whitespace-nowrap">
+            <Skeleton className="h-4 w-20 ml-auto rounded" />
+          </td>
+          <td className="px-5 py-3.5 w-36 text-right whitespace-nowrap">
+            <div className="flex items-center justify-end gap-2">
+              <Skeleton className="h-5 w-12 rounded" />
+              <Skeleton className="h-4 w-12 rounded" />
+            </div>
           </td>
         </tr>
       ))}
@@ -170,19 +172,22 @@ export function JobsTableSkeleton({ count = 5 }: { count?: number }) {
 export function AnalyticsChartsSkeleton() {
   return (
     <div className="space-y-8 animate-fade-in">
-      {/* 4 Summary Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {Array.from({ length: 4 }).map((_, i) => (
+      {/* 3 Summary Trend Metric Cards (Zero-CLS Layout-Locked) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
-            className="p-5 rounded-2xl bg-white border border-brivo-navy/10 space-y-2 shadow-sm"
+            className="p-4 sm:p-6 rounded-xl sm:rounded-lg bg-white border border-brivo-navy/10 space-y-2 shadow-sm min-h-[120px]"
           >
             <div className="flex items-center justify-between">
-              <Skeleton className="h-3 w-24 rounded" />
-              <Skeleton className="h-6 w-6 rounded-full" />
+              <Skeleton className="h-3.5 w-28 rounded" />
+              <Skeleton className="h-4 w-4 rounded" />
             </div>
-            <Skeleton className="h-7 w-32 rounded" />
-            <Skeleton className="h-3 w-28 rounded" />
+            <div className="flex items-baseline gap-3 pt-1">
+              <Skeleton className="h-8 w-28 rounded" />
+              <Skeleton className="h-4 w-20 rounded" />
+            </div>
+            <Skeleton className="h-3 w-40 rounded" />
           </div>
         ))}
       </div>

@@ -46,7 +46,7 @@ export function ErrorState({
 
       {/* Heading & Summary */}
       <div className="space-y-2">
-        <div className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium tracking-wider uppercase bg-brivo-navy/[0.04] text-brivo-slate">
+        <div className="inline-block px-2.5 py-0.5 rounded-full text-xs font-mono font-medium tracking-wider uppercase bg-brivo-navy/[0.04] text-brivo-slate">
           Runtime Boundary Notice
         </div>
         <h2 className="text-xl sm:text-2xl font-normal tracking-tight text-brivo-navy font-sans">
@@ -63,7 +63,7 @@ export function ErrorState({
           <button
             type="button"
             onClick={() => reset()}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brivo-navy text-brivo-paper hover:bg-brivo-void text-xs font-mono font-medium shadow-sm transition-all cursor-pointer active:scale-[0.98]"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brivo-navy text-brivo-paper hover:bg-brivo-void text-xs font-mono font-medium shadow-sm transition-all duration-150 ease-out cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Try Again
@@ -73,7 +73,7 @@ export function ErrorState({
         {backHref && (
           <Link
             href={backHref}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-brivo-navy/15 text-brivo-navy hover:bg-brivo-mist/40 text-xs font-mono font-medium transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-brivo-navy/15 text-brivo-navy hover:bg-brivo-mist/40 text-xs font-mono font-medium transition-colors duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-brivo-slate" />
             {backLabel}
@@ -83,7 +83,7 @@ export function ErrorState({
         {showHomeButton && (
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-brivo-navy/15 text-brivo-navy hover:bg-brivo-mist/40 text-xs font-mono font-medium transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-brivo-navy/15 text-brivo-navy hover:bg-brivo-mist/40 text-xs font-mono font-medium transition-colors duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2"
           >
             <Home className="w-3.5 h-3.5 text-brivo-slate" />
             Overview
@@ -97,13 +97,14 @@ export function ErrorState({
           <button
             type="button"
             onClick={() => setShowDetails(!showDetails)}
-            className="w-full flex items-center justify-between py-1 text-xs font-mono text-brivo-slate hover:text-brivo-navy transition-colors select-none cursor-pointer"
+            aria-expanded={showDetails}
+            className="w-full flex items-center justify-between py-1 text-xs font-mono text-brivo-slate hover:text-brivo-navy transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2 rounded"
           >
             <span className="flex items-center gap-1.5">
               <Terminal className="w-3.5 h-3.5" />
               Technical Diagnostics
               {error.digest && (
-                <span className="text-[10px] text-brivo-slate/70">
+                <span className="text-xs text-brivo-slate/70">
                   (Digest: {error.digest.slice(0, 8)})
                 </span>
               )}
@@ -116,17 +117,17 @@ export function ErrorState({
           </button>
 
           {showDetails && (
-            <div className="mt-2.5 p-3.5 rounded-xl bg-brivo-void text-brivo-paper font-mono text-[11px] leading-relaxed overflow-x-auto border border-brivo-navy/20 space-y-1.5">
+            <div className="mt-2.5 p-3.5 rounded-xl bg-brivo-void text-brivo-paper font-mono text-xs leading-relaxed overflow-x-auto border border-brivo-navy/20 space-y-1.5">
               <div className="text-rose-400 font-semibold">
                 {error.name || "Error"}: {error.message || "Unknown error"}
               </div>
               {error.digest && (
-                <div className="text-brivo-slate text-[10px]">
+                <div className="text-brivo-slate text-xs">
                   Internal Trace ID: {error.digest}
                 </div>
               )}
               {error.stack && (
-                <pre className="text-brivo-slate/90 text-[10px] whitespace-pre-wrap max-h-40 overflow-y-auto pt-2 border-t border-white/10 font-mono">
+                <pre className="text-brivo-slate/90 text-xs whitespace-pre-wrap max-h-40 overflow-y-auto pt-2 border-t border-white/10 font-mono">
                   {error.stack}
                 </pre>
               )}

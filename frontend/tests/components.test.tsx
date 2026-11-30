@@ -7,6 +7,7 @@ import { HighlightedText } from "../src/components/common/HighlightedText";
 import { ErrorState } from "../src/components/common/ErrorState";
 import { getAdminApiKey, setAdminApiKey, resetAdminApiKey } from "../src/lib/api";
 import { CommandPalette } from "../src/components/common/CommandPalette";
+import { CustomSelect } from "../src/components/common/CustomSelect";
 
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
@@ -126,5 +127,33 @@ describe("UI Components", () => {
 
     const { generateExecutivePdfMemo } = await import("../src/lib/pdfExport");
     await expect(generateExecutivePdfMemo(mockRecord)).resolves.not.toThrow();
+  });
+
+  it("triggers CustomSelect dropdown instantly on mousedown and supports selection", () => {
+    const handleChange = vi.fn();
+    const options = [
+      { value: "all", label: "All Benches" },
+      { value: "ho", label: "Head Office (Mumbai)" },
+    ];
+
+    render(
+      <CustomSelect
+        value="all"
+        onChange={handleChange}
+        options={options}
+      />
+    );
+
+    const trigger = screen.getByRole("button");
+    expect(trigger).toBeDefined();
+
+    // Fire mousedown to open instantly
+    fireEvent.mouseDown(trigger, { button: 0 });
+    expect(screen.getByRole("listbox")).toBeDefined();
+
+    // Click option via mousedown
+    const option = screen.getByText("Head Office (Mumbai)");
+    fireEvent.mouseDown(option, { button: 0 });
+    expect(handleChange).toHaveBeenCalledWith("ho");
   });
 });

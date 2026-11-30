@@ -249,16 +249,25 @@ export default function LandingPage() {
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-3">
             <Link href="/explorer" className="w-full sm:w-auto">
-              <button className="w-full sm:w-auto px-6 py-3 rounded-full bg-brivo-navy hover:bg-brivo-navy/90 text-brivo-paper font-medium text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-sm hover:shadow-md group active:scale-95 transition-all">
+              <button className="w-full sm:w-auto px-6 py-3 rounded-full bg-brivo-navy hover:bg-brivo-navy/90 text-brivo-paper font-medium text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-sm hover:shadow-md group active:scale-[0.98] transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2">
                 <span>Launch Explorer</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1 text-brivo-cyan" />
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1 text-brivo-cyan" />
               </button>
             </Link>
 
             {/* AI Synthesizer Trigger Button */}
             <button
-              onClick={() => openAiWithQuery("")}
-              className="w-full sm:w-auto px-6 py-3 rounded-full bg-white hover:bg-brivo-paper border border-brivo-navy/15 text-brivo-navy font-medium text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-sm hover:shadow-md hover:border-brivo-cyan/50 active:scale-95 group transition-all"
+              type="button"
+              onMouseDown={(e) => {
+                if (e.button === 0) {
+                  e.preventDefault();
+                  openAiWithQuery("");
+                }
+              }}
+              onClick={(e) => {
+                if (e.detail === 0) openAiWithQuery("");
+              }}
+              className="w-full sm:w-auto px-6 py-3 rounded-full bg-white hover:bg-brivo-paper border border-brivo-navy/15 text-brivo-navy font-medium text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-sm hover:shadow-md hover:border-brivo-cyan/50 active:scale-[0.98] group transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2"
             >
               <span>Synthesize Precedents</span>
             </button>
@@ -365,7 +374,7 @@ export default function LandingPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 space-y-2.5 hover:border-brivo-navy/30 transition-all duration-300 shadow-xs hover:shadow-md flex flex-col h-full">
+          <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 space-y-2.5 hover:border-brivo-navy/30 transition-all duration-200 shadow-xs hover:shadow-md flex flex-col h-full">
             <h3 className="text-base sm:text-lg font-semibold text-brivo-navy tracking-tight">
               Traceable Provenance
             </h3>
@@ -374,7 +383,7 @@ export default function LandingPage() {
             </p>
           </TiltCard>
 
-          <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 space-y-2.5 hover:border-brivo-navy/30 transition-all duration-300 shadow-xs hover:shadow-md flex flex-col h-full">
+          <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 space-y-2.5 hover:border-brivo-navy/30 transition-all duration-200 shadow-xs hover:shadow-md flex flex-col h-full">
             <h3 className="text-base sm:text-lg font-semibold text-brivo-navy tracking-tight">
               Source Adapter ETL
             </h3>
@@ -383,7 +392,7 @@ export default function LandingPage() {
             </p>
           </TiltCard>
 
-          <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 space-y-2.5 hover:border-brivo-navy/30 transition-all duration-300 shadow-xs hover:shadow-md flex flex-col h-full">
+          <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 space-y-2.5 hover:border-brivo-navy/30 transition-all duration-200 shadow-xs hover:shadow-md flex flex-col h-full">
             <h3 className="text-base sm:text-lg font-semibold text-brivo-navy tracking-tight">
               Near-Duplicate Detection
             </h3>
@@ -392,7 +401,7 @@ export default function LandingPage() {
             </p>
           </TiltCard>
 
-          <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 space-y-2.5 hover:border-brivo-navy/30 transition-all duration-300 shadow-xs hover:shadow-md flex flex-col h-full">
+          <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 space-y-2.5 hover:border-brivo-navy/30 transition-all duration-200 shadow-xs hover:shadow-md flex flex-col h-full">
             <h3 className="text-base sm:text-lg font-semibold text-brivo-navy tracking-tight">
               Polite Ingestion Crawler
             </h3>
@@ -430,7 +439,7 @@ export default function LandingPage() {
           {recentRecords.slice(0, 3).map((record, index) => (
             <div
               key={record.id}
-              className="scroll-reveal-item p-4 sm:p-8 rounded-xl sm:rounded-2xl bg-white border border-brivo-navy/10 hover:border-brivo-navy/30 transition-all duration-300 hover:-translate-y-1 shadow-xs hover:shadow-md grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start"
+              className="scroll-reveal-item p-4 sm:p-8 rounded-xl sm:rounded-2xl bg-white border border-brivo-navy/10 hover:border-brivo-navy/30 transition-all duration-200 hover:-translate-y-1 shadow-xs hover:shadow-md grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start"
             >
               {/* Left Big Number */}
               <div className="lg:col-span-3 space-y-1 sm:space-y-2 flex flex-row lg:flex-col items-baseline lg:items-start justify-between lg:justify-start gap-2">
@@ -509,8 +518,17 @@ export default function LandingPage() {
                   </Link>
 
                   <button
-                    onClick={() => openAiWithQuery(record.title)}
-                    className="w-full px-4 py-2 rounded-full bg-white hover:bg-brivo-paper border border-brivo-navy/10 text-brivo-slate hover:text-brivo-navy text-[0.7rem] font-mono flex items-center justify-center gap-1.5 transition-colors active:scale-95"
+                    type="button"
+                    onMouseDown={(e) => {
+                      if (e.button === 0) {
+                        e.preventDefault();
+                        openAiWithQuery(record.title);
+                      }
+                    }}
+                    onClick={(e) => {
+                      if (e.detail === 0) openAiWithQuery(record.title);
+                    }}
+                    className="w-full px-4 py-2 rounded-full bg-white hover:bg-brivo-paper border border-brivo-navy/10 text-brivo-slate hover:text-brivo-navy text-xs font-mono flex items-center justify-center gap-1.5 transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2"
                   >
                     <Sparkles className="w-3 h-3 text-brivo-cyan" />
                     <span>Synthesize Risk Pattern</span>
@@ -598,7 +616,7 @@ export default function LandingPage() {
         {/* Desktop Directory Table Layout (Preserved 100% on md: and above) */}
         <div className="hidden md:block dispatch-table-container border border-brivo-navy/10 rounded-2xl overflow-x-auto bg-white shadow-xs">
           <table className="w-full text-left text-xs min-w-[680px]">
-            <thead className="bg-brivo-paper text-brivo-slate font-mono uppercase text-[0.68rem] tracking-wider border-b border-brivo-navy/10">
+            <thead className="bg-brivo-paper text-brivo-slate font-mono uppercase text-xs font-semibold tracking-wider border-b border-brivo-navy/10">
               <tr>
                 <th className="px-5 py-4">Citation</th>
                 <th className="px-5 py-4">Published Date</th>
@@ -616,12 +634,12 @@ export default function LandingPage() {
                     setQuickLookRecord(r);
                     setIsQuickLookOpen(true);
                   }}
-                  className="dispatch-table-row cursor-pointer transition-all duration-300 hover:bg-white hover:shadow-[0_8px_24px_rgba(26,35,51,0.08)] hover:-translate-y-0.5 group"
+                  className="dispatch-table-row cursor-pointer transition-all duration-200 hover:bg-white hover:shadow-[0_8px_24px_rgba(26,35,51,0.08)] hover:-translate-y-0.5 group"
                 >
                   <td className="px-5 py-4 font-mono text-brivo-navy font-medium">
                     {r.external_id}
                   </td>
-                  <td className="px-5 py-4 font-mono text-brivo-slate whitespace-nowrap">
+                  <td className="px-5 py-4 font-mono text-brivo-slate whitespace-nowrap tabular-nums">
                     {formatDate(r.published_date)}
                   </td>
                   <td className="px-5 py-4 text-brivo-navy max-w-md">
@@ -632,14 +650,14 @@ export default function LandingPage() {
                   <td className="px-5 py-4 font-mono text-brivo-slate whitespace-nowrap">
                     {r.state || "Maharashtra"}
                   </td>
-                  <td className="px-5 py-4 font-mono text-right text-brivo-navy font-semibold whitespace-nowrap">
+                  <td className="px-5 py-4 font-mono text-right text-brivo-navy font-semibold whitespace-nowrap tabular-nums">
                     {r.amount ? formatINR(r.amount) : "Non-Monetary"}
                   </td>
                   <td className="px-5 py-4 text-right">
                     <Link
                       href={`/explorer/${r.id}`}
                       onClick={(e) => e.stopPropagation()}
-                      className="text-brivo-slate hover:text-brivo-navy font-mono text-[0.72rem] hover:underline"
+                      className="text-brivo-slate hover:text-brivo-navy font-mono text-xs hover:underline"
                     >
                       Audit →
                     </Link>
@@ -670,8 +688,17 @@ export default function LandingPage() {
 
           <div className="flex flex-wrap items-center gap-3">
             <button
-              onClick={() => openAiWithQuery("")}
-              className="px-5 py-3 rounded-full bg-white hover:bg-brivo-paper border border-brivo-navy/15 text-brivo-navy text-xs font-mono flex items-center gap-2 shadow-xs transition-all hover:border-brivo-cyan/50"
+              type="button"
+              onMouseDown={(e) => {
+                if (e.button === 0) {
+                  e.preventDefault();
+                  openAiWithQuery("");
+                }
+              }}
+              onClick={(e) => {
+                if (e.detail === 0) openAiWithQuery("");
+              }}
+              className="px-5 py-3 rounded-full bg-white hover:bg-brivo-paper border border-brivo-navy/15 text-brivo-navy text-xs font-mono flex items-center gap-2 shadow-xs transition-all duration-150 ease-out hover:border-brivo-cyan/50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2"
             >
               <Sparkles className="w-3.5 h-3.5 text-brivo-cyan" />
               <span>Live AI Briefing</span>
@@ -679,7 +706,7 @@ export default function LandingPage() {
 
             <Link
               href="/api-explorer"
-              className="px-6 py-3 rounded-full bg-brivo-navy hover:bg-brivo-navy/90 text-brivo-paper text-xs font-mono flex items-center gap-2 shadow-xs transition-all active:scale-95"
+              className="px-6 py-3 rounded-full bg-brivo-navy hover:bg-brivo-navy/90 text-brivo-paper text-xs font-mono flex items-center gap-2 shadow-xs transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2"
             >
               <TerminalSquare className="w-3.5 h-3.5 text-brivo-cyan" />
               <span>Interactive API Console</span>
@@ -703,7 +730,7 @@ export default function LandingPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <Link href="/explorer" className="h-full">
-            <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 hover:border-brivo-navy/30 transition-all duration-300 space-y-3 group shadow-xs hover:shadow-md flex flex-col justify-between h-full">
+            <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 hover:border-brivo-navy/30 transition-all duration-200 space-y-3 group shadow-xs hover:shadow-md flex flex-col justify-between h-full">
               <span className="font-mono text-[0.68rem] text-brivo-slate uppercase">01 / ARCHIVE</span>
               <h3 className="text-base sm:text-lg font-semibold text-brivo-navy group-hover:text-brivo-cyan transition-colors flex items-center justify-between">
                 <span>Record Explorer</span>
@@ -716,7 +743,7 @@ export default function LandingPage() {
           </Link>
 
           <Link href="/analytics" className="h-full">
-            <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 hover:border-brivo-navy/30 transition-all duration-300 space-y-3 group shadow-xs hover:shadow-md flex flex-col justify-between h-full">
+            <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 hover:border-brivo-navy/30 transition-all duration-200 space-y-3 group shadow-xs hover:shadow-md flex flex-col justify-between h-full">
               <span className="font-mono text-[0.68rem] text-brivo-slate uppercase">02 / TRENDS</span>
               <h3 className="text-base sm:text-lg font-semibold text-brivo-navy group-hover:text-brivo-cyan transition-colors flex items-center justify-between">
                 <span>Market Analytics</span>
@@ -729,7 +756,7 @@ export default function LandingPage() {
           </Link>
 
           <Link href="/jobs" className="h-full">
-            <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 hover:border-brivo-navy/30 transition-all duration-300 space-y-3 group shadow-xs hover:shadow-md flex flex-col justify-between h-full">
+            <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 hover:border-brivo-navy/30 transition-all duration-200 space-y-3 group shadow-xs hover:shadow-md flex flex-col justify-between h-full">
               <span className="font-mono text-[0.68rem] text-brivo-slate uppercase">03 / PIPELINE</span>
               <h3 className="text-base sm:text-lg font-semibold text-brivo-navy group-hover:text-brivo-cyan transition-colors flex items-center justify-between">
                 <span>Crawler Jobs</span>
@@ -742,7 +769,7 @@ export default function LandingPage() {
           </Link>
 
           <Link href="/api-explorer" className="h-full">
-            <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 hover:border-brivo-navy/30 transition-all duration-300 space-y-3 group shadow-xs hover:shadow-md flex flex-col justify-between h-full">
+            <TiltCard className="scroll-reveal-item p-6 sm:p-7 rounded-2xl bg-white border border-brivo-navy/10 hover:border-brivo-navy/30 transition-all duration-200 space-y-3 group shadow-xs hover:shadow-md flex flex-col justify-between h-full">
               <span className="font-mono text-[0.68rem] text-brivo-slate uppercase">04 / TERMINAL</span>
               <h3 className="text-base sm:text-lg font-semibold text-brivo-navy group-hover:text-brivo-cyan transition-colors flex items-center justify-between">
                 <span>API Sandbox</span>

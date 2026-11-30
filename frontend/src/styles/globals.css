@@ -53,6 +53,14 @@ body {
   overflow-x: clip;
 }
 
+/* Financial-Grade Tabular Numerals (Stripe & Vercel Craft Standards) */
+.tabular-nums, .font-mono, [data-tabular], table td {
+  font-variant-numeric: tabular-nums;
+  -moz-font-feature-settings: "tnum";
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+}
+
 /* Fluid Tactile Micro-Interactions */
 button, [role="button"], a {
   transition-timing-function: var(--ease-expo);

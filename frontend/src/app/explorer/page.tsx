@@ -827,14 +827,14 @@ function ExplorerContent() {
             <MobileTableRowSkeleton count={4} />
             <div className="hidden md:block border border-brivo-navy/10 rounded-2xl overflow-x-auto bg-white shadow-sm">
               <table className="w-full table-fixed text-left text-xs min-w-[700px]">
-                <thead className="bg-brivo-paper text-brivo-slate font-mono uppercase text-[0.65rem] tracking-wider border-b border-brivo-navy/10">
+                <thead className="bg-brivo-paper text-brivo-slate font-mono uppercase text-xs tracking-wider border-b border-brivo-navy/10">
                   <tr>
-                    <th className="px-5 py-3.5">Order ID</th>
-                    <th className="px-5 py-3.5">Published Date</th>
-                    <th className="px-5 py-3.5">Subject / Title</th>
-                    <th className="px-5 py-3.5">Jurisdiction</th>
-                    <th className="px-5 py-3.5 text-right">Penalty</th>
-                    <th className="px-5 py-3.5 text-right">Action</th>
+                    <th className="px-5 py-3.5 w-36 whitespace-nowrap">Order ID</th>
+                    <th className="px-5 py-3.5 w-32 whitespace-nowrap">Published Date</th>
+                    <th className="px-5 py-3.5 w-auto">Subject / Title</th>
+                    <th className="px-5 py-3.5 w-32 whitespace-nowrap">Jurisdiction</th>
+                    <th className="px-5 py-3.5 w-36 text-right whitespace-nowrap">Penalty</th>
+                    <th className="px-5 py-3.5 w-36 text-right whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-brivo-navy/5">
@@ -1063,7 +1063,7 @@ function ExplorerContent() {
                 {/* Desktop Full 6-Column Table (Preserved 100% on md: and above) */}
                 <div className="hidden md:block border border-brivo-navy/10 rounded-2xl overflow-x-auto bg-white shadow-sm">
                   <table className="w-full table-fixed text-left text-xs min-w-[700px]">
-                    <thead className="bg-brivo-paper text-brivo-slate font-mono uppercase text-[0.65rem] tracking-wider border-b border-brivo-navy/10">
+                    <thead className="bg-brivo-paper text-brivo-slate font-mono uppercase text-xs tracking-wider border-b border-brivo-navy/10">
                       <tr>
                         <th className="px-5 py-3.5 w-36 whitespace-nowrap">Order ID</th>
                         <th className="px-5 py-3.5 w-32 whitespace-nowrap">Published Date</th>
@@ -1092,7 +1092,7 @@ function ExplorerContent() {
                           <td className="px-5 py-3.5 font-mono text-brivo-navy font-medium whitespace-nowrap">
                             {r.external_id}
                           </td>
-                          <td className="px-5 py-3.5 font-mono text-brivo-slate whitespace-nowrap">
+                          <td className="px-5 py-3.5 font-mono text-brivo-slate whitespace-nowrap tabular-nums">
                             {formatDate(r.published_date)}
                           </td>
                           <td className="px-5 py-3.5 text-brivo-navy min-w-0">
@@ -1103,7 +1103,7 @@ function ExplorerContent() {
                           <td className="px-5 py-3.5 font-mono text-brivo-slate whitespace-nowrap">
                             {r.state || "Maharashtra"}
                           </td>
-                          <td className="px-5 py-3.5 font-mono text-right text-brivo-navy font-semibold whitespace-nowrap">
+                          <td className="px-5 py-3.5 font-mono text-right text-brivo-navy font-semibold whitespace-nowrap tabular-nums">
                             {r.amount ? formatINR(r.amount) : "Non-Monetary"}
                           </td>
                           <td className="px-5 py-3.5 text-right whitespace-nowrap">
@@ -1116,7 +1116,7 @@ function ExplorerContent() {
                                   setQuickLookRecord(r);
                                   setIsQuickLookOpen(true);
                                 }}
-                                className="px-2 py-0.5 rounded bg-brivo-paper hover:bg-brivo-mist text-[0.65rem] font-mono text-brivo-slate hover:text-brivo-navy border border-brivo-navy/10 transition-colors cursor-pointer flex items-center gap-1"
+                                className="px-2 py-0.5 rounded bg-brivo-paper hover:bg-brivo-mist text-xs font-mono text-brivo-slate hover:text-brivo-navy border border-brivo-navy/10 transition-colors cursor-pointer flex items-center gap-1 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy"
                                 title="Quick Look preview"
                               >
                                 <Eye className="w-3 h-3 text-brivo-slate shrink-0" />
@@ -1125,7 +1125,7 @@ function ExplorerContent() {
                               <Link
                                 href={`/explorer/${r.id}`}
                                 onClick={(e) => e.stopPropagation()}
-                                className="text-brivo-slate hover:text-brivo-navy font-mono text-[0.7rem] hover:underline"
+                                className="text-brivo-slate hover:text-brivo-navy font-mono text-xs hover:underline"
                               >
                                 Audit →
                               </Link>

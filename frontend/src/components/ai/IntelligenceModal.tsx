@@ -381,7 +381,7 @@ ${data.compliance_takeaways.join("\n")}
                     {/* Quantitative Exposure KPI Strip */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
                       <div className="p-3 sm:p-4 rounded-xl bg-white border border-brivo-navy/10 shadow-sm space-y-0.5 sm:space-y-1">
-                        <span className="text-[0.6rem] sm:text-[0.65rem] font-mono text-brivo-slate uppercase block truncate">
+                        <span className="text-xs font-mono text-brivo-slate uppercase block truncate">
                           Sanction Exposure
                         </span>
                         <span className="text-sm sm:text-lg lg:text-xl font-bold font-mono text-brivo-navy block truncate" title={formatINR(data.total_penalty_exposure)}>
@@ -390,7 +390,7 @@ ${data.compliance_takeaways.join("\n")}
                       </div>
 
                       <div className="p-3 sm:p-4 rounded-xl bg-white border border-brivo-navy/10 shadow-sm space-y-0.5 sm:space-y-1">
-                        <span className="text-[0.6rem] sm:text-[0.65rem] font-mono text-brivo-slate uppercase block truncate">
+                        <span className="text-xs font-mono text-brivo-slate uppercase block truncate">
                           Orders Synthesized
                         </span>
                         <span className="text-sm sm:text-lg lg:text-xl font-bold font-mono text-brivo-navy block truncate">
@@ -399,7 +399,7 @@ ${data.compliance_takeaways.join("\n")}
                       </div>
 
                       <div className="p-3 sm:p-4 rounded-xl bg-white border border-brivo-navy/10 shadow-sm space-y-0.5 sm:space-y-1">
-                        <span className="text-[0.6rem] sm:text-[0.65rem] font-mono text-brivo-slate uppercase block truncate">
+                        <span className="text-xs font-mono text-brivo-slate uppercase block truncate">
                           Tracked Noticees
                         </span>
                         <span className="text-sm sm:text-lg lg:text-xl font-bold font-mono text-brivo-navy block truncate">
@@ -408,7 +408,7 @@ ${data.compliance_takeaways.join("\n")}
                       </div>
 
                       <div className="p-3 sm:p-4 rounded-xl bg-white border border-brivo-navy/10 shadow-sm space-y-0.5 sm:space-y-1">
-                        <span className="text-[0.6rem] sm:text-[0.65rem] font-mono text-brivo-slate uppercase block truncate">
+                        <span className="text-xs font-mono text-brivo-slate uppercase block truncate">
                           Confidence Score
                         </span>
                         <span className="text-sm sm:text-lg lg:text-xl font-bold font-mono text-emerald-600 block truncate">
@@ -505,7 +505,7 @@ ${data.compliance_takeaways.join("\n")}
                               </p>
 
                               <div className="pt-2 flex items-center justify-between border-t border-brivo-navy/5 text-xs">
-                                <span className="text-[0.65rem] font-mono text-brivo-slate truncate max-w-[50%]">
+                                <span className="text-xs font-mono text-brivo-slate truncate max-w-[50%]">
                                   {prec.jurisdiction}
                                 </span>
                                 <Link
@@ -530,7 +530,7 @@ ${data.compliance_takeaways.join("\n")}
                             <Users className="w-3.5 h-3.5 text-brivo-navy" />
                             <span>Identified Noticees & Legal Entities</span>
                           </h3>
-                          <span className="text-[0.65rem] font-mono text-brivo-slate">
+                          <span className="text-xs font-mono text-brivo-slate">
                             {data.entity_count} Unique Entities Tracked
                           </span>
                         </div>
@@ -562,7 +562,7 @@ ${data.compliance_takeaways.join("\n")}
 
             {/* Modal Footer Bar */}
             <div className="px-3.5 sm:px-6 py-2.5 sm:py-3.5 border-t border-brivo-navy/10 bg-brivo-paper flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3 text-xs shrink-0">
-              <span className="font-mono text-[0.62rem] sm:text-[0.65rem] text-brivo-slate text-center sm:text-left">
+              <span className="font-mono text-xs text-brivo-slate text-center sm:text-left">
                 Indexed from public SEBI orders • SHA-256 Provenance Tracked
               </span>
 
@@ -571,7 +571,7 @@ ${data.compliance_takeaways.join("\n")}
                 <button
                   onClick={handleExportPdf}
                   disabled={isExportingPdf || !data}
-                  className="flex-1 sm:flex-initial justify-center px-3.5 py-1.5 rounded-full bg-white hover:bg-brivo-paper border border-brivo-navy/15 hover:border-brivo-cyan/50 text-brivo-navy text-xs font-mono flex items-center gap-1.5 transition-all shadow-xs active:scale-95 cursor-pointer disabled:opacity-50"
+                  className="flex-1 sm:flex-initial justify-center px-3.5 py-1.5 rounded-full bg-white hover:bg-brivo-paper border border-brivo-navy/15 hover:border-brivo-cyan/50 text-brivo-navy text-xs font-mono flex items-center gap-1.5 transition-all duration-150 ease-out shadow-xs active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2"
                   title="Export executive synthesis as PDF"
                 >
                   {isExportingPdf ? (
@@ -594,7 +594,7 @@ ${data.compliance_takeaways.join("\n")}
 
                 <button
                   onClick={handleCopyReport}
-                  className="flex-1 sm:flex-initial justify-center px-3.5 py-1.5 rounded-full bg-white hover:bg-brivo-paper border border-brivo-navy/15 text-brivo-navy text-xs font-mono flex items-center gap-1.5 transition-colors shadow-sm active:scale-95 cursor-pointer"
+                  className="flex-1 sm:flex-initial justify-center px-3.5 py-1.5 rounded-full bg-white hover:bg-brivo-paper border border-brivo-navy/15 text-brivo-navy text-xs font-mono flex items-center gap-1.5 transition-colors duration-150 ease-out shadow-sm active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2"
                 >
                   {copied ? (
                     <>
@@ -611,7 +611,7 @@ ${data.compliance_takeaways.join("\n")}
 
                 <button
                   onClick={onClose}
-                  className="flex-1 sm:flex-initial justify-center px-4 py-1.5 rounded-full bg-brivo-navy hover:bg-brivo-navy/90 text-brivo-paper text-xs font-mono font-medium transition-colors shadow-sm active:scale-95 cursor-pointer"
+                  className="flex-1 sm:flex-initial justify-center px-4 py-1.5 rounded-full bg-brivo-navy hover:bg-brivo-navy/90 text-brivo-paper text-xs font-mono font-medium transition-colors duration-150 ease-out shadow-sm active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2"
                 >
                   Done
                 </button>

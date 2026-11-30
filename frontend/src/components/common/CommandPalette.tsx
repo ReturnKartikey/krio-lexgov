@@ -385,12 +385,13 @@ export function CommandPalette() {
                     setQuery("");
                     inputRef.current?.focus();
                   }}
-                  className="p-1 rounded-md text-brivo-slate hover:text-brivo-navy transition-colors mr-2 cursor-pointer"
+                  aria-label="Clear search query"
+                  className="p-1 rounded-md text-brivo-slate hover:text-brivo-navy transition-colors duration-150 ease-out mr-2 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
-              <kbd className="hidden sm:inline-flex items-center gap-1 font-mono text-[0.6875rem] px-2 py-0.5 rounded bg-black/[0.04] text-brivo-slate border border-black/[0.08] select-none">
+              <kbd className="hidden sm:inline-flex items-center gap-1 font-mono text-xs px-2 py-0.5 rounded bg-black/[0.04] text-brivo-slate border border-black/[0.08] select-none">
                 ESC
               </kbd>
             </div>
@@ -423,7 +424,7 @@ export function CommandPalette() {
                         router.push(`/explorer?q=${encodeURIComponent(query)}`);
                         setIsOpen(false);
                       }}
-                      className="px-3.5 py-1.5 rounded-lg bg-brivo-navy text-white text-xs font-mono inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                      className="px-3.5 py-1.5 rounded-lg bg-brivo-navy text-white text-xs font-mono inline-flex items-center gap-1.5 cursor-pointer shadow-xs transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2"
                     >
                       <span>Explore all matching files</span>
                       <ArrowRight className="w-3 h-3" />
@@ -439,7 +440,7 @@ export function CommandPalette() {
 
                   return (
                     <div key={category} className="pt-2 first:pt-0 space-y-1">
-                      <div className="px-2.5 pb-1.5 text-[0.625rem] font-mono uppercase tracking-wider text-brivo-slate font-semibold select-none">
+                      <div className="px-2.5 pb-1.5 text-xs font-mono uppercase tracking-wider text-brivo-slate font-semibold select-none">
                         {categoryLabels[category] || category}
                       </div>
 
@@ -454,9 +455,19 @@ export function CommandPalette() {
                               key={item.id}
                               data-index={itemIndex}
                               type="button"
-                              onClick={item.onSelect}
+                              onMouseDown={(e) => {
+                                if (e.button === 0) {
+                                  e.preventDefault();
+                                  item.onSelect();
+                                }
+                              }}
+                              onClick={(e) => {
+                                if (e.detail === 0) {
+                                  item.onSelect();
+                                }
+                              }}
                               onMouseEnter={() => setActiveIndex(itemIndex)}
-                              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left transition-all duration-100 cursor-pointer group outline-none select-none ${
+                              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left transition-all duration-100 cursor-pointer group outline-none select-none active:scale-[0.99] ${
                                 isActive
                                   ? "bg-brivo-mist/80 text-brivo-navy"
                                   : "text-brivo-slate hover:bg-black/[0.025]"
@@ -483,7 +494,7 @@ export function CommandPalette() {
                                     {item.title}
                                   </div>
                                   {item.subtitle && (
-                                    <div className="text-[0.6875rem] text-brivo-slate/75 truncate font-sans">
+                                    <div className="text-xs text-brivo-slate/75 truncate font-sans">
                                       {item.subtitle}
                                     </div>
                                   )}
@@ -493,7 +504,7 @@ export function CommandPalette() {
                               <div className="flex items-center gap-2 shrink-0">
                                 {item.badge && (
                                   <span
-                                    className={`font-mono text-[0.625rem] px-2 py-0.5 rounded uppercase tracking-tight ${
+                                    className={`font-mono text-xs px-2 py-0.5 rounded uppercase tracking-tight ${
                                       isActive
                                         ? "bg-brivo-navy/10 text-brivo-navy font-semibold"
                                         : "bg-black/[0.04] text-brivo-slate"
@@ -516,19 +527,19 @@ export function CommandPalette() {
             </div>
 
             {/* Footer Toolbar */}
-            <div className="px-4 py-2.5 bg-black/[0.02] border-t border-brivo-navy/10 flex items-center justify-between text-[0.6875rem] font-mono text-brivo-slate select-none">
+            <div className="px-4 py-2.5 bg-black/[0.02] border-t border-brivo-navy/10 flex items-center justify-between text-xs font-mono text-brivo-slate select-none">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded bg-black/[0.05] text-[0.625rem]">↑</kbd>
-                  <kbd className="px-1.5 py-0.5 rounded bg-black/[0.05] text-[0.625rem]">↓</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-black/[0.05] text-xs">↑</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-black/[0.05] text-xs">↓</kbd>
                   <span>navigate</span>
                 </span>
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded bg-black/[0.05] text-[0.625rem]">↵</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-black/[0.05] text-xs">↵</kbd>
                   <span>select</span>
                 </span>
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded bg-black/[0.05] text-[0.625rem]">esc</kbd>
+                  <kbd className="px-1.5 py-0.5 rounded bg-black/[0.05] text-xs">esc</kbd>
                   <span>dismiss</span>
                 </span>
               </div>

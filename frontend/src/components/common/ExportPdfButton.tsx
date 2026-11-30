@@ -42,7 +42,7 @@ export function ExportPdfButton({
         type="button"
         onClick={handleExport}
         disabled={isExporting}
-        className={`px-3 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 transition-all shadow-xs active:scale-95 ${
+        className={`px-3 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 transition-all duration-150 ease-out shadow-xs active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none ${
           downloaded
             ? "bg-emerald-50 border-emerald-300 text-emerald-700"
             : "bg-white hover:bg-brivo-paper border-brivo-navy/15 text-brivo-navy hover:border-brivo-cyan"
@@ -66,7 +66,7 @@ export function ExportPdfButton({
       type="button"
       onClick={handleExport}
       disabled={isExporting}
-      className={`px-4 py-2.5 rounded-xl border text-xs font-mono font-medium flex items-center justify-center gap-2 transition-all shadow-xs active:scale-95 ${
+      className={`px-4 py-2.5 rounded-xl border text-xs font-mono font-medium flex items-center justify-center gap-2 transition-all duration-150 ease-out shadow-xs active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none ${
         downloaded
           ? "bg-emerald-50 border-emerald-300 text-emerald-700"
           : variant === "secondary"

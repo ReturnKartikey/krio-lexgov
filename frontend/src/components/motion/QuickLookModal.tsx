@@ -101,12 +101,13 @@ export function QuickLookModal({
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="text-[0.65rem] font-mono text-brivo-slate hidden sm:inline">
+                <span className="text-xs font-mono text-brivo-slate hidden sm:inline">
                   Space or Esc to dismiss
                 </span>
                 <button
                   onClick={onClose}
-                  className="p-1.5 rounded-full hover:bg-brivo-navy/10 text-brivo-slate hover:text-brivo-navy transition-colors"
+                  aria-label="Close dossier preview"
+                  className="p-1.5 rounded-full hover:bg-brivo-navy/10 text-brivo-slate hover:text-brivo-navy transition-colors duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -146,7 +147,7 @@ export function QuickLookModal({
               {/* Sanction & Noticees Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-brivo-paper border border-brivo-navy/10">
                 <div className="space-y-1">
-                  <span className="text-[0.65rem] font-mono text-brivo-slate uppercase block">
+                  <span className="text-xs font-mono text-brivo-slate uppercase block">
                     Penalties Imposed
                   </span>
                   <span className="text-xl font-bold font-mono text-brivo-navy block">
@@ -155,7 +156,7 @@ export function QuickLookModal({
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-[0.65rem] font-mono text-brivo-slate uppercase block">
+                  <span className="text-xs font-mono text-brivo-slate uppercase block">
                     Identified Noticees ({record.entity_names?.length || 0})
                   </span>
                   <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-mono">
@@ -164,19 +165,19 @@ export function QuickLookModal({
                         {record.entity_names.slice(0, 4).map((name, i) => (
                           <React.Fragment key={i}>
                             {i > 0 && <span className="text-brivo-slate/30">·</span>}
-                            <span className="text-[0.68rem] font-mono text-brivo-navy">
+                            <span className="text-xs font-mono text-brivo-navy">
                               {name}
                             </span>
                           </React.Fragment>
                         ))}
                         {record.entity_names.length > 4 && (
-                          <span className="text-[0.65rem] text-brivo-slate/60">
+                          <span className="text-xs text-brivo-slate/60">
                             (+{record.entity_names.length - 4} more)
                           </span>
                         )}
                       </>
                     ) : (
-                      <span className="text-[0.68rem] text-brivo-slate/50 italic">—</span>
+                      <span className="text-xs text-brivo-slate/50 italic">—</span>
                     )}
                   </div>
                 </div>
@@ -185,7 +186,7 @@ export function QuickLookModal({
 
             {/* Footer action bar */}
             <div className="px-6 py-4 border-t border-brivo-navy/10 bg-brivo-paper flex items-center justify-between">
-              <span className="text-[0.65rem] font-mono text-brivo-slate hidden sm:inline">
+              <span className="text-xs font-mono text-brivo-slate hidden sm:inline">
                 Press [Enter] to open full dossier
               </span>
 

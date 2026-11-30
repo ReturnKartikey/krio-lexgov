@@ -80,10 +80,28 @@ export function CustomSelect({
       {/* Trigger Button */}
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onMouseDown={(e) => {
+          if (e.button === 0) {
+            e.preventDefault();
+            setIsOpen((prev) => !prev);
+          }
+        }}
+        onClick={(e) => {
+          if (e.detail === 0) {
+            setIsOpen((prev) => !prev);
+          }
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setIsOpen((prev) => !prev);
+          } else if (e.key === "Escape") {
+            setIsOpen(false);
+          }
+        }}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        className={`w-full flex items-center justify-between gap-2 rounded-lg bg-brivo-paper border border-brivo-navy/15 text-brivo-navy transition-all duration-150 cursor-pointer shadow-2xs hover:border-brivo-navy/35 hover:bg-white focus:outline-none focus:border-brivo-navy/50 ${sizeClasses[size]} ${
+        className={`w-full flex items-center justify-between gap-2 rounded-lg bg-brivo-paper border border-brivo-navy/15 text-brivo-navy transition-all duration-150 ease-out cursor-pointer shadow-2xs hover:border-brivo-navy/35 hover:bg-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2 ${sizeClasses[size]} ${
           isOpen ? "border-brivo-navy/40 bg-white ring-1 ring-brivo-navy/10" : ""
         } ${triggerClassName}`}
       >
@@ -121,11 +139,20 @@ export function CustomSelect({
                   type="button"
                   role="option"
                   aria-selected={isSelected}
-                  onClick={() => {
-                    onChange(opt.value);
-                    setIsOpen(false);
+                  onMouseDown={(e) => {
+                    if (e.button === 0) {
+                      e.preventDefault();
+                      onChange(opt.value);
+                      setIsOpen(false);
+                    }
                   }}
-                  className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between gap-3 text-xs transition-colors cursor-pointer ${
+                  onClick={(e) => {
+                    if (e.detail === 0) {
+                      onChange(opt.value);
+                      setIsOpen(false);
+                    }
+                  }}
+                  className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between gap-3 text-xs transition-colors duration-150 ease-out cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2 ${
                     isSelected
                       ? "bg-brivo-navy text-brivo-paper font-medium"
                       : "text-brivo-navy hover:bg-brivo-mist/80 hover:text-brivo-navy"
@@ -134,7 +161,7 @@ export function CustomSelect({
                   <div className="flex flex-col truncate">
                     <span className="truncate">{opt.label}</span>
                     {opt.subLabel && (
-                      <span className={`text-[0.65rem] font-mono ${isSelected ? "text-brivo-cyan/80" : "text-brivo-slate"}`}>
+                      <span className={`text-xs font-mono ${isSelected ? "text-brivo-cyan/80" : "text-brivo-slate"}`}>
                         {opt.subLabel}
                       </span>
                     )}
@@ -143,7 +170,7 @@ export function CustomSelect({
                   <div className="flex items-center gap-1.5 shrink-0">
                     {opt.badge && (
                       <span
-                        className={`text-[0.65rem] font-mono px-1.5 py-0.5 rounded ${
+                        className={`text-xs font-mono px-1.5 py-0.5 rounded ${
                           isSelected ? "bg-brivo-paper/20 text-white" : "bg-brivo-paper text-brivo-slate border border-brivo-navy/10"
                         }`}
                       >

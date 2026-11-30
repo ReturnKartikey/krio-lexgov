@@ -216,7 +216,7 @@ export function Navbar() {
                 <span className="font-bold tracking-tight text-brivo-navy font-sans text-base sm:text-lg transition-colors">
                   KRIO
                 </span>
-                <span className="text-brivo-slate/75 font-mono font-medium tracking-tight ml-1 text-[0.6875rem] transition-colors">
+                <span className="text-brivo-slate/75 font-mono font-medium tracking-tight ml-1 text-xs transition-colors">
                   .LEXGOV
                 </span>
               </div>
@@ -291,7 +291,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/70 hover:bg-white backdrop-blur-md border border-white/80 flex items-center justify-center text-brivo-navy transition-all active:scale-95 shadow-[0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,1)] cursor-pointer"
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/70 hover:bg-white backdrop-blur-md border border-white/80 flex items-center justify-center text-brivo-navy transition-all duration-150 ease-out active:scale-[0.98] shadow-[0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,1)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2"
               aria-label="Toggle mobile menu"
               aria-expanded={isMobileMenuOpen}
             >

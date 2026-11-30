@@ -169,7 +169,7 @@ export default function AnalyticsPage() {
                 setHasUserToggledInterval(true);
                 setInterval("week");
               }}
-              className="relative px-3.5 py-1 rounded-full text-xs font-mono font-medium transition-colors select-none cursor-pointer"
+              className="relative px-3.5 py-1 rounded-full text-xs font-mono font-medium transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2 active:scale-[0.98]"
             >
               {interval === "week" && (
                 hasUserToggledInterval ? (
@@ -197,7 +197,7 @@ export default function AnalyticsPage() {
                 setHasUserToggledInterval(true);
                 setInterval("month");
               }}
-              className="relative px-3.5 py-1 rounded-full text-xs font-mono font-medium transition-colors select-none cursor-pointer"
+              className="relative px-3.5 py-1 rounded-full text-xs font-mono font-medium transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2 active:scale-[0.98]"
             >
               {interval === "month" && (
                 hasUserToggledInterval ? (
@@ -253,10 +253,10 @@ export default function AnalyticsPage() {
                 ) : (
                   <TrendingDown className="w-3.5 h-3.5" />
                 )}
-                <span>{trends.total_orders_trend.percentage_change}% vs prior</span>
+                <span className="tabular-nums">{trends.total_orders_trend.percentage_change}% vs prior</span>
               </span>
             </div>
-            <p className="text-[0.65rem] font-mono text-brivo-slate">
+            <p className="text-xs font-mono text-brivo-slate tabular-nums">
               Prior period baseline: {trends.total_orders_trend.previous_value} orders
             </p>
           </div>
@@ -285,7 +285,7 @@ export default function AnalyticsPage() {
                     ) : (
                       <TrendingDown className="w-3.5 h-3.5" />
                     )}
-                    <span>{trends.total_penalties_trend.percentage_change}% vs prior</span>
+                    <span className="tabular-nums">{trends.total_penalties_trend.percentage_change}% vs prior</span>
                   </span>
                 </>
               ) : (
@@ -294,7 +294,7 @@ export default function AnalyticsPage() {
                 </span>
               )}
             </div>
-            <p className="text-[0.65rem] font-mono text-brivo-slate">
+            <p className="text-xs font-mono text-brivo-slate tabular-nums">
               {trends.total_penalties_trend.previous_value > 0
                 ? `Prior period: ${formatINR(trends.total_penalties_trend.previous_value)}`
                 : "Capturing market debarments & statutory relief"}
@@ -312,12 +312,12 @@ export default function AnalyticsPage() {
                 value={trends.active_entities_trend.current_value}
                 className="text-2xl sm:text-3xl font-bold font-mono text-brivo-navy"
               />
-              <span className="text-xs font-mono text-emerald-600 flex items-center gap-0.5">
+              <span className="text-xs font-mono text-emerald-600 flex items-center gap-0.5 tabular-nums">
                 <TrendingUp className="w-3.5 h-3.5" />
                 <span>+12.5% expansion</span>
               </span>
             </div>
-            <p className="text-[0.65rem] font-mono text-brivo-slate">
+            <p className="text-xs font-mono text-brivo-slate">
               Tracked across company & individual roles
             </p>
           </div>
@@ -337,22 +337,22 @@ export default function AnalyticsPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 font-mono text-[0.65rem] self-start sm:self-auto">
+          <div className="flex items-center gap-1.5 font-mono text-xs self-start sm:self-auto">
             <button
               onClick={() => setDaysWindow(30)}
-              className={`px-2.5 py-1 rounded ${daysWindow === 30 ? "bg-brivo-navy text-brivo-paper font-semibold" : "bg-brivo-paper text-brivo-slate hover:text-brivo-navy border border-brivo-navy/10"}`}
+              className={`px-2.5 py-1 rounded font-medium transition-all duration-150 ease-out cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2 ${daysWindow === 30 ? "bg-brivo-navy text-brivo-paper shadow-xs" : "bg-brivo-paper text-brivo-slate hover:text-brivo-navy border border-brivo-navy/10"}`}
             >
               30D
             </button>
             <button
               onClick={() => setDaysWindow(90)}
-              className={`px-2.5 py-1 rounded ${daysWindow === 90 ? "bg-brivo-navy text-brivo-paper font-semibold" : "bg-brivo-paper text-brivo-slate hover:text-brivo-navy border border-brivo-navy/10"}`}
+              className={`px-2.5 py-1 rounded font-medium transition-all duration-150 ease-out cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2 ${daysWindow === 90 ? "bg-brivo-navy text-brivo-paper shadow-xs" : "bg-brivo-paper text-brivo-slate hover:text-brivo-navy border border-brivo-navy/10"}`}
             >
               90D
             </button>
             <button
               onClick={() => setDaysWindow(180)}
-              className={`px-2.5 py-1 rounded ${daysWindow === 180 ? "bg-brivo-navy text-brivo-paper font-semibold" : "bg-brivo-paper text-brivo-slate hover:text-brivo-navy border border-brivo-navy/10"}`}
+              className={`px-2.5 py-1 rounded font-medium transition-all duration-150 ease-out cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2 ${daysWindow === 180 ? "bg-brivo-navy text-brivo-paper shadow-xs" : "bg-brivo-paper text-brivo-slate hover:text-brivo-navy border border-brivo-navy/10"}`}
             >
               180D
             </button>
@@ -413,10 +413,10 @@ export default function AnalyticsPage() {
               <Link
                 key={ent.id}
                 href={`/entities/${ent.id}`}
-                className="flex items-center justify-between p-2.5 rounded bg-brivo-paper hover:bg-brivo-mist/40 border border-brivo-navy/10 transition-all text-xs group"
+                className="flex items-center justify-between p-2.5 rounded bg-brivo-paper hover:bg-brivo-mist/40 border border-brivo-navy/10 transition-all duration-150 ease-out text-xs group active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2"
               >
                 <div className="flex items-center gap-2.5 max-w-[65%]">
-                  <span className="font-mono text-[0.65rem] text-brivo-slate w-4">
+                  <span className="font-mono text-xs text-brivo-slate w-4">
                     #{idx + 1}
                   </span>
                   <span className="text-brivo-navy group-hover:text-brivo-cyan font-medium truncate">
@@ -424,16 +424,16 @@ export default function AnalyticsPage() {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-3 font-mono text-[0.7rem]">
+                <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
                   {ent.record_count > 1 && (
-                    <span className="px-1.5 py-0.5 rounded text-[0.65rem] bg-amber-50 text-amber-800 border border-amber-200/60 font-semibold">
+                    <span className="px-1.5 py-0.5 rounded text-xs bg-amber-50 text-amber-800 border border-amber-200/60 font-semibold">
                       {ent.record_count} orders
                     </span>
                   )}
                   {ent.total_penalty > 0 ? (
                     <span className="text-brivo-navy font-semibold">{formatINR(ent.total_penalty)}</span>
                   ) : (
-                    <span className="px-2 py-0.5 rounded text-[0.65rem] bg-white text-brivo-slate border border-brivo-navy/10 font-normal">
+                    <span className="px-2 py-0.5 rounded text-xs bg-white text-brivo-slate border border-brivo-navy/10 font-normal">
                       Non-Monetary
                     </span>
                   )}
@@ -457,12 +457,12 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Jurisdiction / Bench Scope Switcher */}
-            <div className="flex items-center gap-1 font-mono text-[0.65rem] bg-brivo-paper p-0.5 rounded border border-brivo-navy/10 self-start sm:self-auto">
+            <div className="flex items-center gap-1 font-mono text-xs bg-brivo-paper p-0.5 rounded border border-brivo-navy/10 self-start sm:self-auto">
               <button
                 onClick={() => setGeoScope("head_office")}
-                className={`px-2.5 py-1 rounded transition-colors ${
+                className={`px-2.5 py-1 rounded font-medium transition-all duration-150 ease-out cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2 ${
                   geoScope === "head_office"
-                    ? "bg-brivo-navy text-brivo-paper font-semibold shadow-xs"
+                    ? "bg-brivo-navy text-brivo-paper shadow-xs"
                     : "text-brivo-slate hover:text-brivo-navy"
                 }`}
               >
@@ -470,9 +470,9 @@ export default function AnalyticsPage() {
               </button>
               <button
                 onClick={() => setGeoScope("regional")}
-                className={`px-2.5 py-1 rounded transition-colors ${
+                className={`px-2.5 py-1 rounded font-medium transition-all duration-150 ease-out cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2 ${
                   geoScope === "regional"
-                    ? "bg-brivo-navy text-brivo-paper font-semibold shadow-xs"
+                    ? "bg-brivo-navy text-brivo-paper shadow-xs"
                     : "text-brivo-slate hover:text-brivo-navy"
                 }`}
               >
@@ -487,25 +487,25 @@ export default function AnalyticsPage() {
               <div className="p-4 rounded bg-brivo-paper border border-brivo-navy/10 space-y-3 text-xs">
                 <div className="flex items-center justify-between font-mono">
                   <div className="flex items-center gap-2">
-                    <span className="px-1.5 py-0.5 rounded bg-brivo-navy text-brivo-paper text-[0.6rem] font-bold">
+                    <span className="px-1.5 py-0.5 rounded bg-brivo-navy text-brivo-paper text-xs font-bold">
                       HO
                     </span>
                     <span className="text-brivo-navy font-semibold text-sm">Maharashtra (Head Office)</span>
                   </div>
-                  <span className="text-brivo-navy font-bold text-sm">
+                  <span className="text-brivo-navy font-bold text-sm tabular-nums">
                     {(() => {
                       const hoPenalty = geoData.find((g) => g.state === "Maharashtra")?.total_penalty || 0;
                       return hoPenalty > 0 ? formatINR(hoPenalty) : "Non-Monetary Sanctions";
                     })()}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[0.7rem] text-brivo-slate font-mono">
+                <div className="flex items-center justify-between text-xs text-brivo-slate font-mono tabular-nums">
                   <span>
                     {geoData.find((g) => g.state === "Maharashtra")?.record_count || processingStats?.total_records_ingested || 39} central orders & rulings
                   </span>
                   <span>Bandra Kurla Complex (BKC), Mumbai</span>
                 </div>
-                <p className="text-[0.65rem] text-brivo-slate pt-2 border-t border-brivo-navy/5">
+                <p className="text-xs text-brivo-slate pt-2 border-t border-brivo-navy/5">
                   Primary registry for Whole Time Members, Chairperson, Takeover Relief Panel & Settlement Division proceedings.
                 </p>
               </div>
@@ -526,14 +526,14 @@ export default function AnalyticsPage() {
                   >
                     <div className="space-y-0.5 max-w-[65%]">
                       <div className="flex items-center gap-1.5">
-                        <span className="px-1 py-0.2 rounded bg-brivo-mist/80 text-brivo-navy font-mono text-[0.55rem] font-bold">
+                        <span className="px-1.5 py-0.5 rounded bg-brivo-mist/80 text-brivo-navy font-mono text-xs font-bold">
                           {bench.code}
                         </span>
                         <span className="text-brivo-navy font-medium truncate">{bench.state}</span>
                       </div>
-                      <p className="text-[0.6rem] text-brivo-slate truncate">{bench.coverage}</p>
+                      <p className="text-xs text-brivo-slate truncate">{bench.coverage}</p>
                     </div>
-                    <div className="text-right font-mono text-[0.65rem] text-brivo-slate">
+                    <div className="text-right font-mono text-xs text-brivo-slate">
                       <div className="text-brivo-navy font-semibold">Active Registry</div>
                       <div>Hub: {bench.hub}</div>
                     </div>
@@ -593,7 +593,7 @@ export default function AnalyticsPage() {
                 Distinct regulatory proceedings exhibiting high semantic similarity in legal language, noticee clusters, and document structure.
               </p>
             </div>
-            <span className="text-[0.65rem] font-mono px-2 py-0.5 rounded bg-brivo-paper border border-brivo-navy/15 text-brivo-slate self-start sm:self-auto shrink-0">
+            <span className="text-xs font-mono px-2 py-0.5 rounded bg-brivo-paper border border-brivo-navy/15 text-brivo-slate self-start sm:self-auto shrink-0">
               {duplicates.length > 0 ? `${duplicates.length} Related Pairs` : "Threshold: ≥60%"}
             </span>
           </div>
@@ -604,7 +604,7 @@ export default function AnalyticsPage() {
                 <div className="text-xs font-mono font-medium text-brivo-navy">
                   No cross-matter semantic clusters detected above similarity threshold (≥0.60).
                 </div>
-                <p className="text-[0.7rem] text-brivo-slate max-w-md mx-auto leading-relaxed">
+                <p className="text-xs text-brivo-slate max-w-md mx-auto leading-relaxed">
                   The current dataset contains {processingStats?.total_records_ingested || 39} distinct proceedings. As broader historical batches are ingested, clusters sharing noticees, statutory clauses, and legal drafting will populate automatically.
                 </p>
               </div>
@@ -615,10 +615,10 @@ export default function AnalyticsPage() {
                   className="p-3.5 rounded bg-brivo-paper border border-brivo-navy/10 space-y-2.5 text-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="font-mono text-[0.65rem] px-2 py-0.5 rounded bg-brivo-mist border border-brivo-cyan/30 text-brivo-navy font-medium">
+                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-brivo-mist border border-brivo-cyan/30 text-brivo-navy font-medium">
                       Similarity Score: {(dup.similarity_score * 100).toFixed(0)}%
                     </span>
-                    <span className="text-[0.65rem] font-mono text-brivo-slate">
+                    <span className="text-xs font-mono text-brivo-slate">
                       {dup.reason}
                     </span>
                   </div>
@@ -634,7 +634,7 @@ export default function AnalyticsPage() {
                     </div>
                   </div>
 
-                  <p className="text-[0.65rem] text-brivo-slate/75 font-mono leading-relaxed pt-1 border-t border-brivo-navy/5">
+                  <p className="text-xs text-brivo-slate/75 font-mono leading-relaxed pt-1 border-t border-brivo-navy/5">
                     High semantic similarity based on subject matter and document structure. This does not indicate that the proceedings are duplicates.
                   </p>
                 </div>
