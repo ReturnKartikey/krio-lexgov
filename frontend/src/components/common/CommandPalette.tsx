@@ -209,7 +209,7 @@ export function CommandPalette() {
         subtitle: "Filter explorer to orders with substantial monetary sanctions",
         icon: Scale,
         onSelect: () => {
-          router.push("/explorer?min_amount=10000000");
+          router.push("/explorer?penalty_slab=crores");
           setIsOpen(false);
         },
       },

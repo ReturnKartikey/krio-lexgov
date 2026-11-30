@@ -49,6 +49,16 @@ const STATE_OPTIONS: SelectOption[] = [
   ...STATES.map((st) => ({ value: st, label: st })),
 ];
 
+const RECORD_TYPE_OPTIONS: SelectOption[] = [
+  { value: "", label: "All Order Types" },
+  { value: "adjudication_order", label: "Adjudication Order (Sec 15-I)", badge: "Adj" },
+  { value: "settlement_order", label: "Settlement & Consent Order", badge: "Set" },
+  { value: "exemption_order", label: "Takeover / Exemption Order", badge: "Exm" },
+  { value: "interim_order", label: "Interim / Ex-Parte Order", badge: "Int" },
+  { value: "enquiry_order", label: "Enquiry & Inspection Order", badge: "Enq" },
+  { value: "revocation_order", label: "Revocation & Relief Order", badge: "Rev" },
+];
+
 const PENALTY_OPTIONS: SelectOption[] = [
   { value: "", label: "All Slabs (Any Amount)", badge: "All" },
   { value: "non_zero", label: "Non-Zero Penalties (> ₹0)", subLabel: "Active monetary penalties", badge: "> ₹0" },
@@ -84,7 +94,10 @@ function ExplorerContent() {
   const qParam = searchParams.get("q") || "";
   const stateParam = searchParams.get("state") || "";
   const entityParam = searchParams.get("entity") || "";
-  const penaltySlabParam = searchParams.get("penalty_slab") || "";
+  const recordTypeParam = searchParams.get("record_type") || "";
+  const penaltySlabParam =
+    searchParams.get("penalty_slab") ||
+    (searchParams.get("min_amount") === "10000000" ? "crores" : "");
   const dateFromParam = searchParams.get("date_from") || "";
   const dateToParam = searchParams.get("date_to") || "";
   const sortByParam = searchParams.get("sort_by") || "published_date";
@@ -96,6 +109,7 @@ function ExplorerContent() {
   const [searchInput, setSearchInput] = useState(qParam);
   const [selectedState, setSelectedState] = useState(stateParam);
   const [selectedEntity, setSelectedEntity] = useState(entityParam);
+  const [selectedRecordType, setSelectedRecordType] = useState(recordTypeParam);
   const [selectedPenaltySlab, setSelectedPenaltySlab] = useState(penaltySlabParam);
   const [dateFrom, setDateFrom] = useState(dateFromParam);
   const [dateTo, setDateTo] = useState(dateToParam);
@@ -107,11 +121,19 @@ function ExplorerContent() {
   const [hasUserToggledView, setHasUserToggledView] = useState(false);
 
   const hasActiveFilters = Boolean(
-    qParam || stateParam || entityParam || penaltySlabParam || dateFromParam || dateToParam || pageParam !== 1 || pageSizeParam !== 10
+    qParam ||
+      stateParam ||
+      entityParam ||
+      recordTypeParam ||
+      penaltySlabParam ||
+      dateFromParam ||
+      dateToParam ||
+      pageParam !== 1 ||
+      pageSizeParam !== 10
   );
 
   // Instant SWR Cache Hydration: only use default fallback if no active filters
-  const cacheKey = `/api/records?page=${pageParam}&page_size=${pageSizeParam}${qParam ? `&q=${encodeURIComponent(qParam)}` : ""}${stateParam ? `&state=${encodeURIComponent(stateParam)}` : ""}${entityParam ? `&entity=${encodeURIComponent(entityParam)}` : ""}${penaltySlabParam ? `&penalty_slab=${encodeURIComponent(penaltySlabParam)}` : ""}${dateFromParam ? `&date_from=${dateFromParam}` : ""}${dateToParam ? `&date_to=${dateToParam}` : ""}${sortByParam ? `&sort_by=${sortByParam}` : ""}${sortOrderParam ? `&sort_order=${sortOrderParam}` : ""}`;
+  const cacheKey = `/api/records?page=${pageParam}&page_size=${pageSizeParam}${qParam ? `&q=${encodeURIComponent(qParam)}` : ""}${stateParam ? `&state=${encodeURIComponent(stateParam)}` : ""}${entityParam ? `&entity=${encodeURIComponent(entityParam)}` : ""}${recordTypeParam ? `&record_type=${encodeURIComponent(recordTypeParam)}` : ""}${penaltySlabParam ? `&penalty_slab=${encodeURIComponent(penaltySlabParam)}` : ""}${dateFromParam ? `&date_from=${dateFromParam}` : ""}${dateToParam ? `&date_to=${dateToParam}` : ""}${sortByParam ? `&sort_by=${sortByParam}` : ""}${sortOrderParam ? `&sort_order=${sortOrderParam}` : ""}`;
 
   const cachedEnvelope = getCached<EnvelopeResponse<RecordListItem[]>>(cacheKey)
     || (!hasActiveFilters
@@ -248,6 +270,7 @@ function ExplorerContent() {
         q: qParam,
         state: stateParam,
         entity: entityParam,
+        record_type: recordTypeParam,
         penalty_slab: penaltySlabParam,
         date_from: dateFromParam,
         date_to: dateToParam,
@@ -264,16 +287,50 @@ function ExplorerContent() {
       setInitialLoading(false);
       setIsFetching(false);
     }
-  }, [qParam, stateParam, entityParam, penaltySlabParam, dateFromParam, dateToParam, sortByParam, sortOrderParam, pageParam, pageSizeParam]);
+  }, [
+    qParam,
+    stateParam,
+    entityParam,
+    recordTypeParam,
+    penaltySlabParam,
+    dateFromParam,
+    dateToParam,
+    sortByParam,
+    sortOrderParam,
+    pageParam,
+    pageSizeParam,
+  ]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
-  // Keep search input synced with URL query param
+  // Keep all filter inputs and state synced with URL search params
   useEffect(() => {
     setSearchInput(qParam);
-  }, [qParam]);
+    setSelectedState(stateParam);
+    setSelectedEntity(entityParam);
+    setSelectedRecordType(recordTypeParam);
+    setSelectedPenaltySlab(penaltySlabParam);
+    setDateFrom(dateFromParam);
+    setDateTo(dateToParam);
+    setSortBy(sortByParam);
+    setSortOrder(sortOrderParam);
+    setPage(pageParam);
+    setPageSize(pageSizeParam);
+  }, [
+    qParam,
+    stateParam,
+    entityParam,
+    recordTypeParam,
+    penaltySlabParam,
+    dateFromParam,
+    dateToParam,
+    sortByParam,
+    sortOrderParam,
+    pageParam,
+    pageSizeParam,
+  ]);
 
   // Debounced live search (300ms)
   useEffect(() => {
@@ -298,6 +355,7 @@ function ExplorerContent() {
     setSearchInput("");
     setSelectedState("");
     setSelectedEntity("");
+    setSelectedRecordType("");
     setSelectedPenaltySlab("");
     setDateFrom("");
     setDateTo("");
@@ -442,7 +500,7 @@ function ExplorerContent() {
               type="button"
               onClick={() => setShowFilters(!showFilters)}
               className={`px-3 sm:px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-1.5 sm:gap-2 shadow-sm min-h-[42px] ${
-                showFilters || selectedState || selectedEntity || selectedPenaltySlab || dateFrom || dateTo
+                showFilters || selectedState || selectedEntity || selectedRecordType || selectedPenaltySlab || dateFrom || dateTo
                   ? "bg-brivo-navy text-brivo-paper border-brivo-navy"
                   : "bg-white border-brivo-navy/15 text-brivo-navy hover:bg-brivo-paper"
               }`}
@@ -456,7 +514,7 @@ function ExplorerContent() {
         {/* Collapsible Filter Panel */}
         {showFilters && (
           <div className="p-5 rounded-xl bg-white border border-brivo-navy/10 space-y-4 animate-fade-in shadow-sm relative z-30">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {/* State */}
               <div className="space-y-1.5">
                 <label className="text-[0.7rem] font-mono text-brivo-slate uppercase tracking-wider">
@@ -470,6 +528,22 @@ function ExplorerContent() {
                   }}
                   options={STATE_OPTIONS}
                   placeholder="All States"
+                />
+              </div>
+
+              {/* Order Type */}
+              <div className="space-y-1.5">
+                <label className="text-[0.7rem] font-mono text-brivo-slate uppercase tracking-wider">
+                  Regulatory Order Type
+                </label>
+                <CustomSelect
+                  value={selectedRecordType}
+                  onChange={(val) => {
+                    setSelectedRecordType(val);
+                    updateUrl({ record_type: val || undefined, page: 1 });
+                  }}
+                  options={RECORD_TYPE_OPTIONS}
+                  placeholder="All Order Types"
                 />
               </div>
 
@@ -567,7 +641,7 @@ function ExplorerContent() {
             </div>
 
             {/* Active Filters Pill Bar (in Drawer) */}
-            {(selectedState || selectedEntity || selectedPenaltySlab || dateFrom || dateTo || qParam) && (
+            {(selectedState || selectedEntity || selectedRecordType || selectedPenaltySlab || dateFrom || dateTo || qParam) && (
               <div className="pt-3 border-t border-brivo-navy/10 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-[0.65rem] font-mono text-brivo-slate uppercase">
@@ -581,8 +655,23 @@ function ExplorerContent() {
                           setSearchInput("");
                           updateUrl({ q: undefined, page: 1 });
                         }}
-                        className="hover:text-rose-500 font-bold ml-0.5"
+                        className="hover:text-rose-500 font-bold ml-0.5 cursor-pointer"
                         title="Remove search query"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  )}
+                  {selectedRecordType && (
+                    <span className="px-2 py-0.5 rounded bg-brivo-paper border border-brivo-navy/10 text-xs font-mono text-brivo-navy flex items-center gap-1">
+                      Type: {RECORD_TYPE_OPTIONS.find((t) => t.value === selectedRecordType)?.label || selectedRecordType}
+                      <button
+                        onClick={() => {
+                          setSelectedRecordType("");
+                          updateUrl({ record_type: undefined, page: 1 });
+                        }}
+                        className="hover:text-rose-500 font-bold ml-0.5 cursor-pointer"
+                        title="Remove order type filter"
                       >
                         ×
                       </button>
@@ -596,7 +685,7 @@ function ExplorerContent() {
                           setSelectedPenaltySlab("");
                           updateUrl({ penalty_slab: undefined, page: 1 });
                         }}
-                        className="hover:text-rose-500 font-bold ml-0.5"
+                        className="hover:text-rose-500 font-bold ml-0.5 cursor-pointer"
                         title="Remove penalty filter"
                       >
                         ×
@@ -678,7 +767,7 @@ function ExplorerContent() {
         )}
 
         {/* Prominent External Active Filter Chips (Always visible when filters active, even if panel closed) */}
-        {!showFilters && (selectedState || selectedEntity || selectedPenaltySlab || dateFrom || dateTo || qParam) && (
+        {!showFilters && (selectedState || selectedEntity || selectedRecordType || selectedPenaltySlab || dateFrom || dateTo || qParam) && (
           <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 sm:p-3 rounded-xl bg-white border border-brivo-navy/10 shadow-2xs animate-fade-in">
             <div className="flex flex-wrap items-center gap-1.5 min-w-0">
               <span className="text-[0.65rem] font-mono text-brivo-slate uppercase mr-1">
@@ -692,8 +781,23 @@ function ExplorerContent() {
                       setSearchInput("");
                       updateUrl({ q: undefined, page: 1 });
                     }}
-                    className="hover:text-rose-500 font-bold text-xs"
+                    className="hover:text-rose-500 font-bold text-xs cursor-pointer"
                     title="Remove search query"
+                  >
+                    ×
+                  </button>
+                </span>
+              )}
+              {selectedRecordType && (
+                <span className="px-2 py-0.5 rounded bg-brivo-paper border border-brivo-navy/15 text-xs font-mono text-brivo-navy flex items-center gap-1.5 shadow-2xs">
+                  Type: {RECORD_TYPE_OPTIONS.find((t) => t.value === selectedRecordType)?.label || selectedRecordType}
+                  <button
+                    onClick={() => {
+                      setSelectedRecordType("");
+                      updateUrl({ record_type: undefined, page: 1 });
+                    }}
+                    className="hover:text-rose-500 font-bold text-xs cursor-pointer"
+                    title="Remove order type filter"
                   >
                     ×
                   </button>
@@ -707,7 +811,7 @@ function ExplorerContent() {
                       setSelectedPenaltySlab("");
                       updateUrl({ penalty_slab: undefined, page: 1 });
                     }}
-                    className="hover:text-rose-500 font-bold text-xs"
+                    className="hover:text-rose-500 font-bold text-xs cursor-pointer"
                     title="Remove penalty filter"
                   >
                     ×

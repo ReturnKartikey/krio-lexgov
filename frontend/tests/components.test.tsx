@@ -9,10 +9,12 @@ import { getAdminApiKey, setAdminApiKey, resetAdminApiKey } from "../src/lib/api
 import { CommandPalette } from "../src/components/common/CommandPalette";
 import { CustomSelect } from "../src/components/common/CustomSelect";
 
+const mockPush = vi.fn();
+
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
-    push: vi.fn(),
+    push: (...args: any[]) => mockPush(...args),
   }),
 }));
 
@@ -108,6 +110,41 @@ describe("UI Components", () => {
     await waitFor(() => {
       expect(screen.queryByPlaceholderText(/Type a command/i)).toBeNull();
     });
+  });
+
+  it("navigates to correctly filtered explorer URLs when clicking Filter Presets in Command Palette", async () => {
+    mockPush.mockClear();
+    render(<CommandPalette />);
+
+    // Trigger Cmd+K to open
+    act(() => {
+      fireEvent.keyDown(window, { key: "k", metaKey: true });
+    });
+
+    const highPenaltyBtn = screen.getByText("High Penalty Orders (≥ ₹1 Crore)");
+    expect(highPenaltyBtn).toBeDefined();
+
+    // Instant mousedown trigger
+    fireEvent.mouseDown(highPenaltyBtn, { button: 0 });
+    expect(mockPush).toHaveBeenCalledWith("/explorer?penalty_slab=crores");
+
+    // Open again to test Adjudication Enforcement Orders
+    act(() => {
+      fireEvent.keyDown(window, { key: "k", metaKey: true });
+    });
+
+    const adjudicationBtn = screen.getByText("Adjudication Enforcement Orders");
+    fireEvent.mouseDown(adjudicationBtn, { button: 0 });
+    expect(mockPush).toHaveBeenCalledWith("/explorer?record_type=adjudication_order");
+
+    // Open again to test Settlement & Consent Orders
+    act(() => {
+      fireEvent.keyDown(window, { key: "k", metaKey: true });
+    });
+
+    const settlementBtn = screen.getByText("Settlement & Consent Orders");
+    fireEvent.mouseDown(settlementBtn, { button: 0 });
+    expect(mockPush).toHaveBeenCalledWith("/explorer?record_type=settlement_order");
   });
 
   it("dynamically imports jsPDF and exports executive PDF memo without error", async () => {
