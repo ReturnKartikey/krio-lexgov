@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import io
 from datetime import UTC, date, datetime, timedelta
@@ -462,58 +463,10 @@ class SEBIOrdersAdapter(SourceAdapter):
                     try:
                         response = await client.get(listing_url, headers=self._get_headers())
                         if response.status_code == 200:
-                            soup = BeautifulSoup(response.text, "html.parser")
-                            table = soup.find("table", {"class": "table"}) or soup.find("table")
-                            if table:
-                                rows = table.find_all("tr")[1:]  # skip header
-                                for row in rows:
-                                    cols = row.find_all("td")
-                                    if len(cols) >= 2:
-                                        date_str = cols[0].get_text(strip=True)
-                                        link_tag = cols[1].find("a")
-                                        title = cols[1].get_text(strip=True)
-                                        if link_tag and link_tag.get("href"):
-                                            href = link_tag["href"]
-                                            full_url = (
-                                                href
-                                                if href.startswith("http")
-                                                else f"{self.base_url}{href}"
-                                            )
-                                            ext_id = (
-                                                hashlib.md5(full_url.encode())
-                                                .hexdigest()[:16]
-                                                .upper()
-                                            )
-
-                                            # Parse date accurately
-                                            pub_date = None
-                                            for fmt in (
-                                                "%b %d, %Y",
-                                                "%B %d, %Y",
-                                                "%d-%m-%Y",
-                                                "%d/%m/%Y",
-                                                "%Y-%m-%d",
-                                                "%d %b %Y",
-                                            ):
-                                                try:
-                                                    pub_date = datetime.strptime(
-                                                        date_str, fmt
-                                                    ).date()
-                                                    break
-                                                except Exception:
-                                                    pass
-
-                                            ref = RawRecordRef(
-                                                external_id=f"SEBI-{ext_id}",
-                                                source_url=full_url,
-                                                title=title,
-                                                published_date=pub_date,
-                                                metadata={
-                                                    "scraped_date": date_str,
-                                                    "category": cat_name,
-                                                },
-                                            )
-                                            refs.append(ref)
+                            category_refs = await asyncio.to_thread(
+                                self._parse_listing_html, response.text, cat_name
+                            )
+                            refs.extend(category_refs)
                     except Exception as cat_err:
                         logger.debug(f"Failed crawling category {cat_name}: {cat_err}")
 
@@ -608,14 +561,67 @@ class SEBIOrdersAdapter(SourceAdapter):
             mime_type = "text/plain"
 
         content_hash = hashlib.sha256(content_bytes).hexdigest()
+        text_content = await asyncio.to_thread(self._extract_text, content_bytes, mime_type)
         return RawDocumentPayload(
             source_ref=ref.source_url,
             content_bytes=content_bytes,
             content_hash=content_hash,
             mime_type=mime_type,
             http_status=http_status,
-            text_content=self._extract_text(content_bytes, mime_type),
+            text_content=text_content,
         )
+
+    def _parse_listing_html(self, html_text: str, cat_name: str) -> list[RawRecordRef]:
+        """Parse SEBI listing HTML table synchronously in a worker thread."""
+        parsed_refs: list[RawRecordRef] = []
+        soup = BeautifulSoup(html_text, "html.parser")
+        table = soup.find("table", {"class": "table"}) or soup.find("table")
+        if not table:
+            return parsed_refs
+
+        rows = table.find_all("tr")[1:]  # skip header
+        for row in rows:
+            cols = row.find_all("td")
+            if len(cols) < 2:
+                continue
+            date_str = cols[0].get_text(strip=True)
+            link_tag = cols[1].find("a")
+            title = cols[1].get_text(strip=True)
+            if not (link_tag and link_tag.get("href")):
+                continue
+
+            href = link_tag["href"]
+            full_url = href if href.startswith("http") else f"{self.base_url}{href}"
+            ext_id = hashlib.md5(full_url.encode()).hexdigest()[:16].upper()
+
+            pub_date = None
+            for fmt in (
+                "%b %d, %Y",
+                "%B %d, %Y",
+                "%d-%m-%Y",
+                "%d/%m/%Y",
+                "%Y-%m-%d",
+                "%d %b %Y",
+            ):
+                try:
+                    pub_date = datetime.strptime(date_str, fmt).date()
+                    break
+                except Exception:
+                    pass
+
+            parsed_refs.append(
+                RawRecordRef(
+                    external_id=f"SEBI-{ext_id}",
+                    source_url=full_url,
+                    title=title,
+                    published_date=pub_date,
+                    metadata={
+                        "scraped_date": date_str,
+                        "category": cat_name,
+                    },
+                )
+            )
+        return parsed_refs
 
     def _extract_text(self, content_bytes: bytes, mime_type: str) -> str:
         """Extract clean text content from PDF or HTML."""
@@ -665,7 +671,12 @@ class SEBIOrdersAdapter(SourceAdapter):
     async def parse(self, raw: RawDocumentPayload, ref: RawRecordRef) -> NormalizedRecord:
         """
         Normalize raw document into core registry schema with extracted entities.
+        Offloads CPU-intensive regex entity extraction off the asyncio event loop.
         """
+        return await asyncio.to_thread(self._parse_sync, raw, ref)
+
+    def _parse_sync(self, raw: RawDocumentPayload, ref: RawRecordRef) -> NormalizedRecord:
+        """Synchronous implementation of document normalization."""
         text_corpus = raw.text_content or raw.content_bytes.decode("utf-8", errors="ignore")
         meta = ref.metadata or {}
 

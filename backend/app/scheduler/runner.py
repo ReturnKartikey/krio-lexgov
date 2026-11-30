@@ -1,8 +1,9 @@
 from datetime import date
+from typing import IO
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.interval import IntervalTrigger
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 
 from app.adapters.sebi_orders import SAMPLE_SEBI_DATA
 from app.core.config import get_settings
@@ -13,6 +14,38 @@ from app.etl.pipeline import ETLPipeline
 
 settings = get_settings()
 scheduler = AsyncIOScheduler()
+_leader_lock_file: IO[str] | None = None
+
+LEGACY_SEED_IDS = [
+    "SEBI-FINVEST-AO-2026",
+    "SEBI-BROKING-AO-2026",
+    "SEBI-WAAREE-AUG-2026",
+    "SEBI-SANWARIA-2026",
+    "SEBI-PENALTY-2026",
+    "SEBI-RADHIKA-2026",
+    "SEBI-FORTIS-AO-2026",
+    "SEBI-CORPORATE-2026",
+    "SEBI-INSIDER-2026",
+    "SEBI-RECOVERY-2026",
+]
+
+
+def _acquire_leader_lock(lock_path: str = "/tmp/krio_scheduler.lock") -> bool:
+    """Ensure only one worker process executes startup bootstrap and APScheduler."""
+    global _leader_lock_file
+    if _leader_lock_file is not None:
+        return True
+    try:
+        import fcntl
+
+        fh = open(lock_path, "w")
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        _leader_lock_file = fh
+        return True
+    except ImportError:
+        return True
+    except OSError:
+        return False
 
 
 async def scheduled_crawl_job():
@@ -34,34 +67,59 @@ async def scheduled_crawl_job():
 
 async def bootstrap_initial_data_if_empty():
     """On startup, if records table is empty, run initial seed ingestion automatically."""
+    if not _acquire_leader_lock():
+        logger.info("Secondary worker detected; skipping duplicate startup bootstrap.")
+        return
+
     try:
+        existing_count = 0
+        has_legacy = False
+        try:
+            async with AsyncSessionLocal() as session:
+                existing_count = (await session.execute(select(func.count(Record.id)))).scalar_one() or 0
+                if existing_count > 0:
+                    legacy_check = await session.execute(
+                        select(Record.id).where(Record.external_id.in_(LEGACY_SEED_IDS)).limit(1)
+                    )
+                    has_legacy = legacy_check.first() is not None
+                    if not has_legacy:
+                        logger.info(
+                            f"Database already contains {existing_count} records. Skipping startup bootstrap."
+                        )
+                        return
+        except Exception:
+            # Table may not exist yet on fresh install; fall through to create_all + seed.
+            existing_count = 0
+
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
 
         async with AsyncSessionLocal() as session:
             # Purge legacy fake external_ids to ensure 100% verified live 200 OK SEBI URLs
-            legacy_ids = [
-                "SEBI-FINVEST-AO-2026",
-                "SEBI-BROKING-AO-2026",
-                "SEBI-WAAREE-AUG-2026",
-                "SEBI-SANWARIA-2026",
-                "SEBI-PENALTY-2026",
-                "SEBI-RADHIKA-2026",
-                "SEBI-FORTIS-AO-2026",
-                "SEBI-CORPORATE-2026",
-                "SEBI-INSIDER-2026",
-                "SEBI-RECOVERY-2026",
-            ]
-            if legacy_ids:
-                subq = select(Record.id).where(Record.external_id.in_(legacy_ids))
+            if has_legacy or existing_count == 0:
+                subq = select(Record.id).where(Record.external_id.in_(LEGACY_SEED_IDS))
                 await session.execute(
                     delete(RecordEntity).where(RecordEntity.record_id.in_(subq))
                 )
                 await session.execute(
-                    delete(Record).where(Record.external_id.in_(legacy_ids))
+                    delete(Record).where(Record.external_id.in_(LEGACY_SEED_IDS))
                 )
-            await session.commit()
-            # Update all seed records to exact static ISO published dates and verified PDF penalty amounts
+                await session.commit()
+
+            if existing_count > 0:
+                logger.info("Legacy seed cleanup completed; skipping full ETL re-crawl.")
+                return
+
+            # Ingest complete dataset only when the database is empty
+            pipeline = ETLPipeline(adapter_key="sebi_adjudication_orders")
+            await pipeline.run(
+                db=session,
+                triggered_by="startup_bootstrap",
+                limit=50,
+                incremental=False,
+            )
+
+            # Ensure seeded records carry exact static ISO published dates and verified penalty amounts
             for item in SAMPLE_SEBI_DATA:
                 await session.execute(
                     update(Record)
@@ -77,15 +135,6 @@ async def bootstrap_initial_data_if_empty():
                     )
                 )
             await session.commit()
-
-            # Ingest complete dataset with verified live URLs
-            pipeline = ETLPipeline(adapter_key="sebi_adjudication_orders")
-            await pipeline.run(
-                db=session,
-                triggered_by="startup_bootstrap",
-                limit=50,
-                incremental=False,
-            )
             logger.info("Startup bootstrap ingestion with 100% verified live SEBI links completed.")
     except Exception as e:
         logger.warning(f"Bootstrap check notice (will retry on manual sync or migration): {e}")
@@ -93,6 +142,10 @@ async def bootstrap_initial_data_if_empty():
 
 def start_scheduler():
     """Start background APScheduler."""
+    if not _acquire_leader_lock():
+        logger.info("Secondary worker detected; skipping duplicate APScheduler startup.")
+        return
+
     if not scheduler.running:
         trigger = IntervalTrigger(hours=settings.SCHEDULE_INTERVAL_HOURS)
         scheduler.add_job(
@@ -110,9 +163,16 @@ def start_scheduler():
 
 def shutdown_scheduler():
     """Shutdown background APScheduler."""
+    global _leader_lock_file
     if scheduler.running:
         scheduler.shutdown()
         logger.info("APScheduler stopped.")
+    if _leader_lock_file is not None:
+        try:
+            _leader_lock_file.close()
+        except Exception:
+            pass
+        _leader_lock_file = None
 
 
 if __name__ == "__main__":

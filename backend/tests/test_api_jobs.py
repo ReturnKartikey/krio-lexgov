@@ -60,6 +60,63 @@ async def test_health_endpoint(client):
 
 
 @pytest.mark.asyncio
+async def test_health_endpoint_db_timeout_fails_fast(client, monkeypatch):
+    import asyncio
+    import time
+
+    from app.api.v1 import health as health_mod
+
+    monkeypatch.setattr(health_mod, "_DB_CHECK_TIMEOUT_SECONDS", 0.05)
+
+    class SlowSession:
+        async def execute(self, *args, **kwargs):
+            await asyncio.sleep(0.5)
+
+        async def rollback(self):
+            return None
+
+    from app.core.database import get_db
+    from app.main import app
+
+    async def slow_get_db():
+        yield SlowSession()
+
+    app.dependency_overrides[get_db] = slow_get_db
+    t0 = time.monotonic()
+    resp = await client.get("/api/health")
+    elapsed = time.monotonic() - t0
+
+    assert resp.status_code == 200
+    assert elapsed < 1.5
+    data = resp.json()
+    assert data["status"] == "degraded"
+    assert "timed out" in data["database"]
+
+
+@pytest.mark.asyncio
+async def test_bootstrap_skips_when_records_already_seeded(db_session, monkeypatch):
+    from contextlib import asynccontextmanager
+
+    from app.scheduler import runner
+
+    @asynccontextmanager
+    async def mock_session_ctx():
+        yield db_session
+
+    called = False
+
+    async def fail_if_called(*args, **kwargs):
+        nonlocal called
+        called = True
+
+    monkeypatch.setattr(runner, "AsyncSessionLocal", mock_session_ctx)
+    monkeypatch.setattr(runner.ETLPipeline, "run", fail_if_called)
+
+    await runner.bootstrap_initial_data_if_empty()
+    assert called is False
+
+
+@pytest.mark.asyncio
 async def test_stuck_job_auto_timeout(client, db_session):
     import uuid
     from datetime import UTC, datetime, timedelta

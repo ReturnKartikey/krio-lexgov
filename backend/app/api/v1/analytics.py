@@ -1,3 +1,4 @@
+import asyncio
 from collections import defaultdict
 from datetime import date, timedelta
 
@@ -323,7 +324,9 @@ async def get_duplicates(
         for r in records
     ]
 
-    clusters = detect_near_duplicates(rec_dicts, similarity_threshold=threshold)
+    clusters = await asyncio.to_thread(
+        detect_near_duplicates, rec_dicts, similarity_threshold=threshold
+    )
 
     response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
 

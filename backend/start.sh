@@ -21,4 +21,4 @@ echo "Running database migrations with Alembic..."
 alembic upgrade head || echo "Alembic migration notice: tables will be verified on application startup."
 
 echo "Starting OpenGov FastAPI server..."
-exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
+exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}" --workers "${WEB_CONCURRENCY:-1}"

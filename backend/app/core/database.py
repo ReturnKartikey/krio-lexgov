@@ -23,7 +23,8 @@ if "sqlite" not in raw_db_url:
     db_url = urllib.parse.urlunparse(parsed._replace(query=clean_query))
 
     connect_args = {
-        "command_timeout": 30,
+        "timeout": 5.0,
+        "command_timeout": 15,
     }
     if "sslmode=require" in raw_db_url or "ssl=require" in raw_db_url or "neon.tech" in raw_db_url:
         connect_args["ssl"] = "require"
@@ -31,8 +32,8 @@ if "sqlite" not in raw_db_url:
     engine_kwargs.update(
         {
             "pool_pre_ping": True,
-            "pool_recycle": 1800,
-            "pool_timeout": 30,
+            "pool_recycle": 300,
+            "pool_timeout": 10,
             "pool_size": settings.DB_POOL_SIZE,
             "max_overflow": settings.DB_MAX_OVERFLOW,
             "connect_args": connect_args,
