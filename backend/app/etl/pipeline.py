@@ -25,9 +25,10 @@ class ETLPipeline:
 
     def __init__(self, adapter_key: str = "sebi_adjudication_orders"):
         self.adapter_key = adapter_key
-        self.adapter: SourceAdapter | None = registry.get(adapter_key)
-        if not self.adapter:
+        adapter = registry.get(adapter_key)
+        if adapter is None:
             raise ValueError(f"No source adapter registered for key: {adapter_key}")
+        self.adapter: SourceAdapter = adapter
 
     async def run(
         self,
@@ -303,10 +304,11 @@ class ETLPipeline:
                 )
 
             duration = round(time.monotonic() - start_time, 2)
-            ingestion_run = await db.get(IngestionRun, run_obj_id)
-            if not ingestion_run:
-                ingestion_run = IngestionRun(id=run_obj_id, source_id=source.id)
-                db.add(ingestion_run)
+            loaded_run = await db.get(IngestionRun, run_obj_id)
+            if loaded_run is None:
+                loaded_run = IngestionRun(id=run_obj_id, source_id=source.id)
+                db.add(loaded_run)
+            ingestion_run = loaded_run
 
             ingestion_run.records_seen = records_seen
             ingestion_run.records_added = records_added

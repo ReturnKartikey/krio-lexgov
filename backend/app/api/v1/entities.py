@@ -1,5 +1,6 @@
 import math
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import asc, desc, func, or_, select
@@ -61,11 +62,12 @@ async def list_entities(
     p_size = page_size if isinstance(page_size, int) else 20
 
     order_func = desc if s_order.lower() == "desc" else asc
-    sort_column = Entity.record_count
-    if s_by == "total_penalty_amount":
-        sort_column = Entity.total_penalty_amount
-    elif s_by == "name":
-        sort_column = Entity.name
+    sort_columns: dict[str, Any] = {
+        "record_count": Entity.record_count,
+        "total_penalty_amount": Entity.total_penalty_amount,
+        "name": Entity.name,
+    }
+    sort_column: Any = sort_columns.get(s_by, Entity.record_count)
 
     stmt = stmt.order_by(order_func(sort_column))
 

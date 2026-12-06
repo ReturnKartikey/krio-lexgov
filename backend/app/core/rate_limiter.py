@@ -70,12 +70,12 @@ class RobotsTxtValidator:
                     if response.status_code == 200:
                         parser.parse(response.text.splitlines())
                     else:
-                        parser.allow_all = True
+                        parser.allow_all = True  # type: ignore[attr-defined]
                 except Exception as e:
                     logger.warning(
                         f"Could not fetch robots.txt for {host}: {e}. Defaulting to allow."
                     )
-                    parser.allow_all = True
+                    parser.allow_all = True  # type: ignore[attr-defined]
                 finally:
                     if should_close and client:
                         await client.aclose()

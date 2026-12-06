@@ -2,6 +2,7 @@ import asyncio
 import hashlib
 import io
 from datetime import UTC, date, datetime, timedelta
+from typing import Any
 
 import httpx
 from bs4 import BeautifulSoup
@@ -36,7 +37,7 @@ def _days_ago(n: int) -> str:
 
 
 # Curated high-fidelity public SEBI enforcement orders with verified 200 OK live registry links and authentic extracted dates & sanctions
-SAMPLE_SEBI_DATA = [
+SAMPLE_SEBI_DATA: list[dict[str, Any]] = [
     # --- THOUSANDS SLAB (Rs. 1,000 - Rs. 99,999) ---
     {
         "external_id": "SEBI-PODDAR-AO-2026",
@@ -587,10 +588,12 @@ class SEBIOrdersAdapter(SourceAdapter):
             date_str = cols[0].get_text(strip=True)
             link_tag = cols[1].find("a")
             title = cols[1].get_text(strip=True)
-            if not (link_tag and link_tag.get("href")):
+            if link_tag is None:
                 continue
-
-            href = link_tag["href"]
+            raw_href = link_tag.get("href")
+            if not raw_href:
+                continue
+            href = raw_href[0] if isinstance(raw_href, list) else str(raw_href)
             full_url = href if href.startswith("http") else f"{self.base_url}{href}"
             ext_id = hashlib.md5(full_url.encode()).hexdigest()[:16].upper()
 

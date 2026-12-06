@@ -90,7 +90,7 @@ async def synthesize_regulatory_intelligence(
     query_str = (req.query or "").strip()[:500]
 
     # 1. Flexible Multi-Token Query Matching
-    matched_records = []
+    matched_records: list[Record] = []
     has_specific_query = bool(query_str)
 
     if has_specific_query:
@@ -154,12 +154,12 @@ async def synthesize_regulatory_intelligence(
                 .limit(15)
             )
             res_and = await db.execute(stmt_and)
-            matched_records = res_and.scalars().all()
+            matched_records = list(res_and.scalars().all())
     else:
         # Default: Full cohort overview (most recent orders)
         stmt_all = select(Record).order_by(desc(Record.published_date)).limit(15)
         res_all = await db.execute(stmt_all)
-        matched_records = res_all.scalars().all()
+        matched_records = list(res_all.scalars().all())
 
     # 2. Handle Zero Matches for a Specific Query
     safe_q = re.sub(r"[^\w\s\.-]", "", query_str)[:80].strip() or "Query"

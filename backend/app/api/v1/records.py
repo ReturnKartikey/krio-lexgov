@@ -1,6 +1,7 @@
 import math
 import uuid
 from datetime import date, datetime
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import String, and_, asc, cast, desc, func, or_, select
@@ -24,6 +25,7 @@ router = APIRouter(prefix="/records", tags=["Records"])
 
 @router.get("", response_model=EnvelopeResponse[list[RecordListItem]])
 async def list_records(
+    response: Response,
     q: str | None = Query(
         None, description="Full-text search query across title, summary, and jurisdiction"
     ),
@@ -45,7 +47,6 @@ async def list_records(
     sort_order: str = Query("desc", description="Sort order (asc, desc)"),
     page: int = Query(1, ge=1, description="Page number"),
     page_size: int = Query(10, ge=1, le=100, description="Records per page"),
-    response: Response = None,
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -166,13 +167,13 @@ async def list_records(
     p_size = page_size if isinstance(page_size, int) else 10
 
     order_func = desc if s_order.lower() == "desc" else asc
-    sort_column = Record.published_date
-    if s_by == "amount":
-        sort_column = Record.amount
-    elif s_by == "ingested_at":
-        sort_column = Record.ingested_at
-    elif s_by == "title":
-        sort_column = Record.title
+    sort_columns: dict[str, Any] = {
+        "published_date": Record.published_date,
+        "amount": Record.amount,
+        "ingested_at": Record.ingested_at,
+        "title": Record.title,
+    }
+    sort_column: Any = sort_columns.get(s_by, Record.published_date)
 
     stmt = stmt.order_by(order_func(sort_column).nulls_last())
 
@@ -202,7 +203,7 @@ async def list_records(
 @router.get("/{record_id}", response_model=RecordDetailItem)
 async def get_record_detail(
     record_id: str,
-    response: Response = None,
+    response: Response,
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -290,7 +291,7 @@ async def get_record_detail(
 @router.get("/{record_id}/preview", response_model=EnvelopeResponse[RecordListItem])
 async def get_record_preview(
     record_id: uuid.UUID,
-    response: Response = None,
+    response: Response,
     db: AsyncSession = Depends(get_db),
 ):
     """

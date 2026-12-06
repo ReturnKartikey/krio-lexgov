@@ -38,8 +38,14 @@ def _acquire_leader_lock(lock_path: str = "/tmp/krio_scheduler.lock") -> bool:
     try:
         import fcntl
 
-        fh = open(lock_path, "w")
-        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        flock = getattr(fcntl, "flock", None)
+        lock_ex = getattr(fcntl, "LOCK_EX", 0)
+        lock_nb = getattr(fcntl, "LOCK_NB", 0)
+        if flock is None:
+            return True
+
+        fh = open(lock_path, "w")  # noqa: SIM115
+        flock(fh.fileno(), lock_ex | lock_nb)
         _leader_lock_file = fh
         return True
     except ImportError:
@@ -74,6 +80,7 @@ async def bootstrap_initial_data_if_empty():
     try:
         existing_count = 0
         has_legacy = False
+        need_create_all = False
         try:
             async with AsyncSessionLocal() as session:
                 existing_count = (await session.execute(select(func.count(Record.id)))).scalar_one() or 0
@@ -87,14 +94,26 @@ async def bootstrap_initial_data_if_empty():
                             f"Database already contains {existing_count} records. Skipping startup bootstrap."
                         )
                         return
-        except Exception:
-            # Table may not exist yet on fresh install; fall through to create_all + seed.
-            existing_count = 0
+        except Exception as check_err:
+            # Table may not exist yet on fresh install, or DB cold-start timed out;
+            # run create_all and ALWAYS re-check actual DB count before running ETL.
+            logger.info(f"Initial record count check deferred ({check_err}); verifying schema...")
+            need_create_all = True
 
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
+        if need_create_all or existing_count == 0:
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
 
         async with AsyncSessionLocal() as session:
+            # Re-verify actual record count after schema initialization so transient
+            # cold-start timeouts never trigger a full ETL re-crawl on a seeded DB.
+            existing_count = (await session.execute(select(func.count(Record.id)))).scalar_one() or 0
+            if existing_count > 0 and not has_legacy:
+                legacy_check = await session.execute(
+                    select(Record.id).where(Record.external_id.in_(LEGACY_SEED_IDS)).limit(1)
+                )
+                has_legacy = legacy_check.first() is not None
+
             # Purge legacy fake external_ids to ensure 100% verified live 200 OK SEBI URLs
             if has_legacy or existing_count == 0:
                 subq = select(Record.id).where(Record.external_id.in_(LEGACY_SEED_IDS))
@@ -107,7 +126,9 @@ async def bootstrap_initial_data_if_empty():
                 await session.commit()
 
             if existing_count > 0:
-                logger.info("Legacy seed cleanup completed; skipping full ETL re-crawl.")
+                logger.info(
+                    f"Database contains {existing_count} records; skipping startup ETL re-crawl."
+                )
                 return
 
             # Ingest complete dataset only when the database is empty

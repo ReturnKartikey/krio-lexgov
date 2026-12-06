@@ -117,6 +117,38 @@ async def test_bootstrap_skips_when_records_already_seeded(db_session, monkeypat
 
 
 @pytest.mark.asyncio
+async def test_bootstrap_skips_after_transient_initial_db_error(db_session, monkeypatch):
+    from contextlib import asynccontextmanager
+
+    from app.scheduler import runner
+    from tests.conftest import test_engine
+
+    attempts = 0
+
+    @asynccontextmanager
+    async def flaky_then_healthy_session():
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise TimeoutError("Simulated Neon cold-start timeout")
+        yield db_session
+
+    called = False
+
+    async def fail_if_called(*args, **kwargs):
+        nonlocal called
+        called = True
+
+    monkeypatch.setattr(runner, "AsyncSessionLocal", flaky_then_healthy_session)
+    monkeypatch.setattr(runner, "engine", test_engine)
+    monkeypatch.setattr(runner.ETLPipeline, "run", fail_if_called)
+
+    await runner.bootstrap_initial_data_if_empty()
+    assert attempts == 2
+    assert called is False
+
+
+@pytest.mark.asyncio
 async def test_stuck_job_auto_timeout(client, db_session):
     import uuid
     from datetime import UTC, datetime, timedelta

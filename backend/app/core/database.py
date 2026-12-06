@@ -1,5 +1,6 @@
 import urllib.parse
 from collections.abc import AsyncGenerator
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
@@ -9,7 +10,7 @@ from app.core.config import get_settings
 settings = get_settings()
 
 raw_db_url = settings.DATABASE_URL
-engine_kwargs = {
+engine_kwargs: dict[str, Any] = {
     "echo": settings.DB_ECHO,
     "future": True,
 }
@@ -22,8 +23,8 @@ if "sqlite" not in raw_db_url:
     clean_query = urllib.parse.urlencode(clean_qs, doseq=True)
     db_url = urllib.parse.urlunparse(parsed._replace(query=clean_query))
 
-    connect_args = {
-        "timeout": 5.0,
+    connect_args: dict[str, Any] = {
+        "timeout": 10.0,
         "command_timeout": 15,
     }
     if "sslmode=require" in raw_db_url or "ssl=require" in raw_db_url or "neon.tech" in raw_db_url:
