@@ -56,9 +56,10 @@ Every record carries **audit-grade provenance** — SHA-256 content hashes, veri
 | **Multi-Category Ingestion** | Automated scraping across Adjudication Orders, Chairperson/WTM Orders, and Settlement Orders via `httpx`, `BeautifulSoup4`, and `pypdf`. |
 | **Cryptographic Provenance** | Raw PDF and HTML payloads are SHA-256 hashed upon retrieval for tamper-proof audit trails. |
 | **Entity & Sanction Extraction** | Domain NLP extracts corporate noticees, individual respondents, violation statutes (PFUTP, LODR, PIT, CIS), and monetary penalty slabs. |
-| **Sub-Millisecond Search** | PostgreSQL 16 GIN indexes (`search_vector` tsvector & `pg_trgm` trigram ops) with multi-token lexical query matching across titles, entities, and summaries. |
+| **Sub-Millisecond Search** | PostgreSQL 16 `pg_trgm` trigram GIN indexes with multi-token lexical matching across titles, entities, external IDs, and summaries. |
 | **Automated Legal Synthesis** | Domain regulatory intelligence engine synthesizes multi-page orders into structured risk briefs, statutory mappings, precedent cases, and actionable compliance takeaways. |
-| **Executive PDF Memos** | Client-side `jsPDF` generates audit-grade briefing memos with verified provenance blocks and formatted INR currencies. |
+| **Command Palette (`Ctrl/⌘ + K`)** | Instant keyboard-first search across orders and noticees, quick navigation, and one-click filter presets. |
+| **Executive PDF Memos** | Client-side `jsPDF` (dynamically loaded on demand) generates audit-grade briefing memos with verified provenance blocks and formatted INR currencies. |
 | **Quick Look Modal** | Keyboard-driven (`Space`, `Esc`, `Enter`) macOS Finder-style modal for instant order previews. |
 | **Responsible Crawling** | Token bucket rate limiting, `robots.txt` compliance, and transparent bot identification. |
 
@@ -70,10 +71,10 @@ Every record carries **audit-grade provenance** — SHA-256 content hashes, veri
 
 - **Runtime:** Python 3.12+ (supports Python 3.11+)
 - **Framework:** FastAPI — async endpoints, Pydantic v2 validation
-- **Database:** PostgreSQL 16 (or SQLite with zero-config fallback), SQLAlchemy 2.0 (asyncpg / aiosqlite), Alembic migrations
-- **Search:** PostgreSQL GIN Full-Text Search (`tsvector`), `pg_trgm` trigram index, multi-token lexical matching
+- **Database:** PostgreSQL 16 (or SQLite for local dev), SQLAlchemy 2.0 (asyncpg / aiosqlite), Alembic migrations
+- **Search:** PostgreSQL `pg_trgm` trigram GIN indexes (`tsvector` schema column included), multi-token lexical matching
 - **Scheduler:** APScheduler — async background crawling & automated ingestion
-- **Scraping:** `httpx` (HTTP/2), `BeautifulSoup4`, `pypdf`
+- **Scraping:** `httpx` (async), `BeautifulSoup4`, `pypdf`
 - **Intelligence:** Domain Legal Synthesis & NLP Entity Extraction Engine
 
 ### Frontend
@@ -135,19 +136,23 @@ flowchart TD
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | Service health status, database connectivity, and scheduler state |
-| `GET` | `/api/records` | Search with full-text queries, penalty slabs, date ranges, jurisdiction, and sorting |
+| `GET` | `/api/health` | Service health status, PostgreSQL & Redis connectivity, record/entity counts, and uptime |
+| `GET` | `/api/records` | Search with full-text queries, order types, penalty slabs, date ranges, jurisdiction, and sorting |
 | `GET` | `/api/records/{id}` | Full regulatory dossier with entities, regulations, metadata, and SHA-256 hash |
 | `GET` | `/api/records/{id}/preview` | Lightweight preview payload for instant modal inspection |
-| `GET` | `/api/entities` | List tracked noticees with order count, total exposure, and risk classification |
-| `GET` | `/api/entities/summary` | Aggregate exposure, entity count, and high-risk classification statistics |
-| `GET` | `/api/entities/{id}` | Detailed entity dossier with risk score and chronological order timeline |
-| `GET` | `/api/analytics/processing-stats` | Ingestion pipeline audit statistics, success rates, total penalties, and entity metrics |
-| `GET` | `/api/analytics/trends` | Monthly enforcement volume, penalty velocity, and statutory breakdown |
+| `GET` | `/api/entities` | List tracked noticees with entity type, order count, and total penalty exposure |
+| `GET` | `/api/entities/summary` | Aggregate exposure, entity counts by type, and top noticee statistics |
+| `GET` | `/api/entities/{id}` | Detailed entity dossier with total exposure, first/last seen timestamps, and linked order timeline |
+| `GET` | `/api/analytics/records-per-day` | Daily published order counts and penalty totals over a configurable lookback window |
+| `GET` | `/api/analytics/trends` | Rolling week/month enforcement volume, penalty velocity, and time-series deltas |
+| `GET` | `/api/analytics/entity-frequency` | Top noticees ranked by order count and aggregate monetary sanctions |
+| `GET` | `/api/analytics/geo-distribution` | State and city distribution of enforcement orders and penalty totals |
+| `GET` | `/api/analytics/processing-stats` | Ingestion pipeline audit statistics, success rates, and execution latency |
 | `GET` | `/api/analytics/duplicates` | Near-duplicate detection via multi-factor fuzzy similarity |
 | `GET` | `/api/jobs` | Crawler run history, execution status, and audit metrics |
+| `GET` | `/api/jobs/{job_id}` | Detailed execution audit, record counts, and error log for a specific run |
 | `POST` | `/api/jobs/sync` | Trigger on-demand registry crawl (incremental or full) |
-| `POST` | `/api/ai/synthesize` | Domain AI risk analysis, precedent matching, and statutory compliance brief |
+| `POST` | `/api/ai/synthesize` | Domain AI risk analysis, risk level, precedent matching, and statutory compliance brief |
 
 > **Interactive docs:** [krio-lexgov-api.onrender.com/docs](https://krio-lexgov-api.onrender.com/docs)
 
@@ -184,7 +189,13 @@ cd backend
 python -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-alembic upgrade head            # Optional for PostgreSQL; SQLite auto-seeds on startup
+
+# Option A: PostgreSQL (configure DATABASE_URL in ../.env, then run migrations)
+alembic upgrade head
+
+# Option B: Zero-setup SQLite (auto-creates tables & seeds on startup)
+export DATABASE_URL="sqlite+aiosqlite:///./opengov.db"   # PowerShell: $env:DATABASE_URL="sqlite+aiosqlite:///./opengov.db"
+
 uvicorn app.main:app --reload --port 8000
 
 # Frontend (in a separate terminal)
