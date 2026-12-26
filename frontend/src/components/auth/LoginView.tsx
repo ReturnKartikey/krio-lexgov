@@ -9,9 +9,6 @@ import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { sanitizeNextPath, useAuth } from "@/components/auth/AuthProvider";
 import { toast } from "@/lib/toast";
 
-const DEMO_EMAIL = "demo@krio.lexgov.in";
-const DEMO_PASSWORD = "KrioDemo@2026";
-
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 const INTENT_COPY: Record<string, string> = {
@@ -255,7 +252,7 @@ export function LoginView() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Aarav Mehta"
-                    className="w-full h-11 px-3.5 rounded-lg bg-white/[0.04] border border-white/[0.11] text-base sm:text-sm text-white placeholder:text-zinc-600 outline-none focus:bg-white/[0.06] focus:border-white/35 focus:ring-2 focus:ring-white/10 transition-[background-color,border-color,box-shadow] duration-150"
+                    className="auth-input-dark w-full h-11 px-3.5 rounded-lg bg-white/[0.04] border border-white/[0.11] text-base sm:text-sm text-white placeholder:text-zinc-600 outline-none focus:bg-white/[0.06] focus:border-white/35 focus:ring-2 focus:ring-white/10 transition-[background-color,border-color,box-shadow] duration-150"
                   />
                 </motion.div>
               )}
@@ -275,7 +272,7 @@ export function LoginView() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@firm.in"
-                className="w-full h-11 px-3.5 rounded-lg bg-white/[0.04] border border-white/[0.11] text-base sm:text-sm text-white placeholder:text-zinc-600 outline-none focus:bg-white/[0.06] focus:border-white/35 focus:ring-2 focus:ring-white/10 transition-[background-color,border-color,box-shadow] duration-150"
+                className="auth-input-dark w-full h-11 px-3.5 rounded-lg bg-white/[0.04] border border-white/[0.11] text-base sm:text-sm text-white placeholder:text-zinc-600 outline-none focus:bg-white/[0.06] focus:border-white/35 focus:ring-2 focus:ring-white/10 transition-[background-color,border-color,box-shadow] duration-150"
               />
             </motion.div>
 
@@ -294,7 +291,7 @@ export function LoginView() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === "login" ? "••••••••" : "At least 8 characters"}
-                  className="w-full h-11 pl-3.5 pr-11 rounded-lg bg-white/[0.04] border border-white/[0.11] text-base sm:text-sm text-white placeholder:text-zinc-600 outline-none focus:bg-white/[0.06] focus:border-white/35 focus:ring-2 focus:ring-white/10 transition-[background-color,border-color,box-shadow] duration-150"
+                  className="auth-input-dark w-full h-11 pl-3.5 pr-11 rounded-lg bg-white/[0.04] border border-white/[0.11] text-base sm:text-sm text-white placeholder:text-zinc-600 outline-none focus:bg-white/[0.06] focus:border-white/35 focus:ring-2 focus:ring-white/10 transition-[background-color,border-color,box-shadow] duration-150"
                 />
                 <button
                   type="button"
@@ -380,22 +377,6 @@ export function LoginView() {
               >
                 {mode === "login" ? "Create account" : "Sign in"}
               </button>
-              {mode === "login" && (
-                <>
-                  <span className="mx-2 text-zinc-700">·</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEmail(DEMO_EMAIL);
-                      setPassword(DEMO_PASSWORD);
-                      setError("");
-                    }}
-                    className="text-zinc-400 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-white transition-colors duration-150 cursor-pointer"
-                  >
-                    Use demo account
-                  </button>
-                </>
-              )}
             </p>
             <p>
               Trouble signing in? Email{" "}

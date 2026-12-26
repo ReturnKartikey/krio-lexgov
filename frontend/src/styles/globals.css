@@ -192,6 +192,18 @@ html {
 }
 
 
+/* Keep dark auth inputs dark under browser autofill */
+.auth-input-dark:-webkit-autofill,
+.auth-input-dark:-webkit-autofill:hover,
+.auth-input-dark:-webkit-autofill:focus,
+.auth-input-dark:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #141416 inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  transition: background-color 9999s ease-out 0s;
+}
+
 /* Respect user's motion preference */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
