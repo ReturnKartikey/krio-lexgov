@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
 import { ToastContainer } from "@/components/common/Toast";
 import { CommandPalette } from "@/components/common/CommandPalette";
+import { AuthProvider } from "@/components/auth/AuthProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -69,13 +70,15 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable} ${mono.variable}`}>
       <body className="min-h-screen flex flex-col bg-brivo-paper text-brivo-navy antialiased selection:bg-brivo-mist selection:text-brivo-navy">
-        <SmoothScrollProvider>
-          <Navbar />
-          <main className="flex-1 w-full">{children}</main>
-          <Footer />
-          <ToastContainer />
-          <CommandPalette />
-        </SmoothScrollProvider>
+        <AuthProvider>
+          <SmoothScrollProvider>
+            <Navbar />
+            <main className="flex-1 w-full">{children}</main>
+            <Footer />
+            <ToastContainer />
+            <CommandPalette />
+          </SmoothScrollProvider>
+        </AuthProvider>
       </body>
     </html>
   );
