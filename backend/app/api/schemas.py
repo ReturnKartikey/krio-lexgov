@@ -234,3 +234,170 @@ class HealthResponse(BaseModel):
     total_records: int
     total_entities: int
     uptime_seconds: float
+
+
+# Auth & Account Schemas
+class RegisterRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=320)
+    full_name: str = Field(..., min_length=2, max_length=160)
+    password: str = Field(..., min_length=8, max_length=128)
+    remember_me: bool = True
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        clean = v.strip().lower()
+        if "@" not in clean or "." not in clean.split("@", 1)[-1] or " " in clean:
+            raise ValueError("Please enter a valid email address.")
+        return clean
+
+    @field_validator("full_name")
+    @classmethod
+    def clean_name(cls, v: str) -> str:
+        clean = " ".join(v.strip().split())
+        if len(clean) < 2:
+            raise ValueError("Full name must be at least 2 characters.")
+        return clean
+
+
+class LoginRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=320)
+    password: str = Field(..., min_length=1, max_length=128)
+    remember_me: bool = False
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        return v.strip().lower()
+
+
+class UserResponse(BaseModel):
+    id: uuid.UUID
+    email: str
+    full_name: str
+    role: str
+    is_active: bool
+    created_at: datetime
+    last_login_at: datetime | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class UpdateProfileRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=160)
+
+    @field_validator("full_name")
+    @classmethod
+    def clean_name(cls, v: str) -> str:
+        clean = " ".join(v.strip().split())
+        if len(clean) < 2:
+            raise ValueError("Full name must be at least 2 characters.")
+        return clean
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class SessionItem(BaseModel):
+    id: uuid.UUID
+    user_agent: str | None = None
+    created_at: datetime
+    expires_at: datetime
+    is_current: bool = False
+
+
+class StatusMessageResponse(BaseModel):
+    message: str
+
+
+# Workspace Schemas
+class SaveRecordRequest(BaseModel):
+    matter_tag: str = Field(default="Saved", min_length=1, max_length=80)
+    note: str | None = Field(default=None, max_length=4000)
+
+    @field_validator("matter_tag")
+    @classmethod
+    def clean_tag(cls, v: str) -> str:
+        clean = " ".join(v.strip().split())
+        return clean or "Saved"
+
+
+class SavedRecordItem(BaseModel):
+    id: uuid.UUID
+    record_id: uuid.UUID
+    matter_tag: str
+    note: str | None = None
+    created_at: datetime
+    updated_at: datetime
+    record: RecordListItem
+
+
+class WatchedEntityItem(BaseModel):
+    id: uuid.UUID
+    entity_id: uuid.UUID
+    name: str
+    normalized_name: str
+    entity_type: str
+    record_count: int
+    total_penalty_amount: float
+    last_seen_at: datetime
+    created_at: datetime
+    new_orders_count: int = 0
+    recent_matches: list[RecordListItem] = []
+
+
+class SaveViewRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=120)
+    filters: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("name")
+    @classmethod
+    def clean_view_name(cls, v: str) -> str:
+        clean = " ".join(v.strip().split())
+        if len(clean) < 2:
+            raise ValueError("View name must be at least 2 characters.")
+        return clean
+
+
+class SavedViewItem(BaseModel):
+    id: uuid.UUID
+    name: str
+    filters: dict[str, Any]
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class SaveBriefRequest(BaseModel):
+    title: str = Field(..., min_length=2, max_length=240)
+    query: str = Field(default="", max_length=500)
+    mode: str = Field(default="risk_brief", max_length=50)
+    snapshot: dict[str, Any] = Field(default_factory=dict)
+
+
+class SavedBriefItem(BaseModel):
+    id: uuid.UUID
+    title: str
+    query: str
+    mode: str
+    snapshot: dict[str, Any]
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class WorkspaceSummaryResponse(BaseModel):
+    saved_records_count: int
+    watched_entities_count: int
+    saved_views_count: int
+    saved_briefs_count: int
+    unread_watchlist_count: int
+    saved_record_ids: list[str]
+    watched_entity_ids: list[str]
+    saved_views: list[SavedViewItem]
