@@ -34,7 +34,10 @@ interface ToastCardProps {
   onDismiss: () => void;
 }
 
-function ToastCard({ item, onDismiss }: ToastCardProps) {
+const ToastCard = React.forwardRef<HTMLDivElement, ToastCardProps>(function ToastCard(
+  { item, onDismiss },
+  ref
+) {
   const getIcon = (type: ToastType) => {
     switch (type) {
       case "success":
@@ -65,6 +68,7 @@ function ToastCard({ item, onDismiss }: ToastCardProps) {
 
   return (
     <motion.div
+      ref={ref}
       layout
       initial={{ opacity: 0, y: 16, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -114,4 +118,4 @@ function ToastCard({ item, onDismiss }: ToastCardProps) {
       )}
     </motion.div>
   );
-}
+});
