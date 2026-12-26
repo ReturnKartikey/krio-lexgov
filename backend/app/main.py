@@ -12,6 +12,8 @@ from app.core.logging import logger
 from app.core.swagger import get_custom_swagger_html
 from app.scheduler.runner import (
     bootstrap_initial_data_if_empty,
+    ensure_bootstrap_admin_user,
+    ensure_demo_user,
     shutdown_scheduler,
     start_scheduler,
 )
@@ -32,6 +34,16 @@ async def lifespan(app: FastAPI):
         task = asyncio.create_task(bootstrap_initial_data_if_empty())
         _background_tasks.add(task)
         task.add_done_callback(_background_tasks.discard)
+
+    if settings.BOOTSTRAP_ADMIN_EMAIL and settings.BOOTSTRAP_ADMIN_PASSWORD:
+        admin_task = asyncio.create_task(ensure_bootstrap_admin_user())
+        _background_tasks.add(admin_task)
+        admin_task.add_done_callback(_background_tasks.discard)
+
+    if settings.ENABLE_DEMO_USER:
+        demo_task = asyncio.create_task(ensure_demo_user())
+        _background_tasks.add(demo_task)
+        demo_task.add_done_callback(_background_tasks.discard)
 
     if settings.ENABLE_SCHEDULER_ON_STARTUP:
         start_scheduler()

@@ -14,7 +14,7 @@ from app.api.schemas import (
     SyncJobRequest,
     SyncJobResponse,
 )
-from app.core.auth import verify_admin_key
+from app.core.auth import verify_admin_or_session
 from app.core.database import AsyncSessionLocal, get_db
 from app.core.logging import logger
 from app.core.rate_limiter import check_rate_limit
@@ -167,7 +167,7 @@ async def execute_background_sync(
 @router.post(
     "/sync",
     response_model=SyncJobResponse,
-    dependencies=[Depends(verify_admin_key), Depends(check_rate_limit(max_per_minute=10))],
+    dependencies=[Depends(verify_admin_or_session), Depends(check_rate_limit(max_per_minute=10))],
 )
 async def trigger_sync(
     payload: SyncJobRequest = SyncJobRequest(),

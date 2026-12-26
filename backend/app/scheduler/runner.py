@@ -161,6 +161,83 @@ async def bootstrap_initial_data_if_empty():
         logger.warning(f"Bootstrap check notice (will retry on manual sync or migration): {e}")
 
 
+async def ensure_bootstrap_admin_user() -> None:
+    """Provision an initial admin user from env vars when configured and absent."""
+    admin_email = (settings.BOOTSTRAP_ADMIN_EMAIL or "").strip().lower()
+    admin_password = settings.BOOTSTRAP_ADMIN_PASSWORD or ""
+    if not admin_email or not admin_password:
+        return
+
+    try:
+        import asyncio
+        import uuid
+        from datetime import UTC, datetime
+
+        from app.core.auth import hash_password
+        from app.db.models import User
+
+        async with AsyncSessionLocal() as session:
+            existing = await session.execute(select(User).where(User.email == admin_email))
+            if existing.scalar_one_or_none() is not None:
+                return
+
+            pw_hash = await asyncio.to_thread(hash_password, admin_password)
+            admin_user = User(
+                id=uuid.uuid4(),
+                email=admin_email,
+                full_name=settings.BOOTSTRAP_ADMIN_NAME.strip() or "KRIO Administrator",
+                password_hash=pw_hash,
+                role="admin",
+                is_active=True,
+                created_at=datetime.now(UTC),
+            )
+            session.add(admin_user)
+            await session.commit()
+            logger.info(f"Bootstrap admin account provisioned for {admin_email}.")
+    except Exception as e:
+        logger.warning(f"Bootstrap admin setup notice: {e}")
+
+
+async def ensure_demo_user() -> None:
+    """Provision a non-admin demo analyst account when enabled and absent."""
+    if not settings.ENABLE_DEMO_USER:
+        return
+
+    demo_email = (settings.DEMO_USER_EMAIL or "").strip().lower()
+    demo_password = settings.DEMO_USER_PASSWORD or ""
+    if not demo_email or not demo_password:
+        return
+
+    try:
+        import asyncio
+        import uuid
+        from datetime import UTC, datetime
+
+        from app.core.auth import hash_password
+        from app.db.models import User
+
+        async with AsyncSessionLocal() as session:
+            existing = await session.execute(select(User).where(User.email == demo_email))
+            if existing.scalar_one_or_none() is not None:
+                return
+
+            pw_hash = await asyncio.to_thread(hash_password, demo_password)
+            demo_user = User(
+                id=uuid.uuid4(),
+                email=demo_email,
+                full_name=settings.DEMO_USER_NAME.strip() or "Demo Analyst",
+                password_hash=pw_hash,
+                role="analyst",
+                is_active=True,
+                created_at=datetime.now(UTC),
+            )
+            session.add(demo_user)
+            await session.commit()
+            logger.info(f"Demo analyst account ready for {demo_email}.")
+    except Exception as e:
+        logger.warning(f"Demo user setup notice: {e}")
+
+
 def start_scheduler():
     """Start background APScheduler."""
     if not _acquire_leader_lock():
