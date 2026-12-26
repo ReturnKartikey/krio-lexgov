@@ -153,7 +153,7 @@ export function LoginView() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="relative min-h-screen w-full overflow-hidden bg-[#09090b] text-white flex items-center justify-center px-6 py-12 selection:bg-white/20 selection:text-white">
+      <div className="relative min-h-screen w-full overflow-hidden bg-[#09090b] text-white flex items-center justify-center px-6 py-12 selection:bg-white/20 selection:text-white">
         {/* Subtle breathing ambient light */}
         <motion.div
           aria-hidden="true"
@@ -408,7 +408,7 @@ export function LoginView() {
             </p>
           </motion.div>
         </motion.div>
-      </main>
+      </div>
     </MotionConfig>
   );
 }
