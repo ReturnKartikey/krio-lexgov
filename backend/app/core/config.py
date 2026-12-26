@@ -15,6 +15,19 @@ class Settings(BaseSettings):
     ADMIN_API_KEY: str = "krio_admin_secret_key_change_me"
     RATE_LIMIT_PER_MINUTE: int = 120
 
+    # User Authentication & Sessions
+    SESSION_COOKIE_NAME: str = "krio_session"
+    SESSION_TTL_HOURS: int = 24
+    SESSION_REMEMBER_DAYS: int = 30
+    ALLOW_PUBLIC_REGISTRATION: bool = True
+    BOOTSTRAP_ADMIN_EMAIL: str | None = None
+    BOOTSTRAP_ADMIN_PASSWORD: str | None = None
+    BOOTSTRAP_ADMIN_NAME: str = "KRIO Administrator"
+    ENABLE_DEMO_USER: bool = True
+    DEMO_USER_EMAIL: str = "demo@krio.lexgov.in"
+    DEMO_USER_PASSWORD: str = "KrioDemo@2026"
+    DEMO_USER_NAME: str = "Demo Analyst"
+
     # Database
     DATABASE_URL: str = "postgresql+asyncpg://postgres:change_me_in_env@localhost:5432/opengov_db"
     SYNC_DATABASE_URL: str = (
