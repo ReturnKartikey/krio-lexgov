@@ -371,7 +371,12 @@ export default function AnalyticsPage() {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(24,24,27,0.06)" />
               <XAxis
                 dataKey="date"
-                tickFormatter={(val) => formatDate(val)}
+                tickFormatter={(val) => {
+                  const formatted = formatDate(val);
+                  return formatted.replace(/,\s*\d{4}$/, "");
+                }}
+                minTickGap={32}
+                interval="preserveStartEnd"
                 stroke="#71717a"
                 tick={{ fontSize: 10, fontFamily: "monospace" }}
               />
@@ -388,6 +393,9 @@ export default function AnalyticsPage() {
                 strokeWidth={2}
                 fillOpacity={1}
                 fill="url(#orderGrad)"
+                dot={{ r: 2, fill: "#2563eb", strokeWidth: 0 }}
+                activeDot={{ r: 4, fill: "#2563eb", stroke: "#ffffff", strokeWidth: 2 }}
+                animationDuration={250}
               />
             </AreaChart>
           </ResponsiveContainer>
