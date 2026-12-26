@@ -16,14 +16,18 @@ import {
   CornerDownLeft,
   X,
   AlertCircle,
+  Bookmark,
+  Filter,
+  User,
 } from "lucide-react";
 import { getRecords, getEntities } from "@/lib/api";
 import { RecordListItem, EntitySimple } from "@/lib/types";
 import { formatINR, formatDate } from "@/lib/utils";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 interface PaletteAction {
   id: string;
-  category: "navigation" | "actions" | "filters" | "orders" | "entities";
+  category: "navigation" | "actions" | "saved_views" | "filters" | "orders" | "entities";
   title: string;
   subtitle?: string;
   icon: React.ElementType;
@@ -33,6 +37,7 @@ interface PaletteAction {
 
 export function CommandPalette() {
   const router = useRouter();
+  const { user, savedViews, unreadWatchlistCount } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -200,6 +205,62 @@ export function CommandPalette() {
       },
     });
 
+    items.push(
+      user
+        ? {
+            id: "action-workspace",
+            category: "actions",
+            title: "Open Compliance Workspace",
+            subtitle:
+              unreadWatchlistCount > 0
+                ? `${unreadWatchlistCount} new watchlist match(es) awaiting review`
+                : "Saved orders, entity watchlist, filter views & AI brief archive",
+            icon: Bookmark,
+            badge: unreadWatchlistCount > 0 ? `${unreadWatchlistCount} NEW` : undefined,
+            onSelect: () => {
+              router.push("/workspace");
+              setIsOpen(false);
+            },
+          }
+        : {
+            id: "action-signin",
+            category: "actions",
+            title: "Sign In / Create Account",
+            subtitle: "Unlock saved orders, entity watchlists, and Ctrl+K filter views",
+            icon: User,
+            onSelect: () => {
+              router.push("/login?next=/workspace");
+              setIsOpen(false);
+            },
+          }
+    );
+
+    // 2.5 User's Saved Filter Views
+    if (savedViews.length > 0) {
+      savedViews.forEach((sv) => {
+        const params = new URLSearchParams();
+        Object.entries(sv.filters || {}).forEach(([k, v]) => {
+          if (v) params.set(k, v);
+        });
+        const qs = params.toString();
+        const filterSummary = Object.entries(sv.filters || {})
+          .map(([k, v]) => `${k}=${v}`)
+          .join(" • ");
+        items.push({
+          id: `saved-view-${sv.id}`,
+          category: "saved_views",
+          title: sv.name,
+          subtitle: filterSummary || "Saved Explorer filter preset",
+          icon: Filter,
+          badge: "SAVED",
+          onSelect: () => {
+            router.push(`/explorer${qs ? `?${qs}` : ""}`);
+            setIsOpen(false);
+          },
+        });
+      });
+    }
+
     // 3. Preset Filter Jumps
     items.push(
       {
@@ -336,6 +397,7 @@ export function CommandPalette() {
   const categoryLabels: Record<string, string> = {
     navigation: "Navigation & Pages",
     actions: "Quick Actions",
+    saved_views: "Your Saved Filter Views",
     filters: "Filter Presets",
     orders: "Matching Regulatory Orders",
     entities: "Matching Entities & Noticees",

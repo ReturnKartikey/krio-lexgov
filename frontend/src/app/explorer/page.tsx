@@ -33,6 +33,8 @@ import { getRecords, getCached } from "@/lib/api";
 import { RecordListItem, PaginationMeta, EnvelopeResponse } from "@/lib/types";
 import { formatINR, formatDate, truncateText, formatCleanSummary } from "@/lib/utils";
 import { RollingNumber } from "@/components/ui/RollingNumber";
+import { SaveRecordButton } from "@/components/workspace/SaveRecordButton";
+import { SaveViewButton } from "@/components/workspace/SaveViewButton";
 
 const STATES = [
   "Maharashtra",
@@ -754,13 +756,28 @@ function ExplorerContent() {
                   )}
                 </div>
 
-                <button
-                  onClick={handleResetFilters}
-                  className="text-xs font-mono text-brivo-slate hover:text-brivo-navy flex items-center gap-1 transition-colors"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Reset All</span>
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <SaveViewButton
+                    filters={{
+                      ...(qParam ? { q: qParam } : {}),
+                      ...(selectedState ? { state: selectedState } : {}),
+                      ...(selectedEntity ? { entity: selectedEntity } : {}),
+                      ...(selectedRecordType ? { record_type: selectedRecordType } : {}),
+                      ...(selectedPenaltySlab ? { penalty_slab: selectedPenaltySlab } : {}),
+                      ...(dateFrom ? { date_from: dateFrom } : {}),
+                      ...(dateTo ? { date_to: dateTo } : {}),
+                      ...(sortBy !== "published_date" ? { sort_by: sortBy } : {}),
+                      ...(sortOrder !== "desc" ? { sort_order: sortOrder } : {}),
+                    }}
+                  />
+                  <button
+                    onClick={handleResetFilters}
+                    className="text-xs font-mono text-brivo-slate hover:text-brivo-navy flex items-center gap-1 transition-colors"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Reset All</span>
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -880,13 +897,28 @@ function ExplorerContent() {
               )}
             </div>
 
-            <button
-              onClick={handleResetFilters}
-              className="text-xs font-mono text-brivo-slate hover:text-brivo-navy flex items-center gap-1 transition-colors"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Reset</span>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <SaveViewButton
+                filters={{
+                  ...(qParam ? { q: qParam } : {}),
+                  ...(selectedState ? { state: selectedState } : {}),
+                  ...(selectedEntity ? { entity: selectedEntity } : {}),
+                  ...(selectedRecordType ? { record_type: selectedRecordType } : {}),
+                  ...(selectedPenaltySlab ? { penalty_slab: selectedPenaltySlab } : {}),
+                  ...(dateFrom ? { date_from: dateFrom } : {}),
+                  ...(dateTo ? { date_to: dateTo } : {}),
+                  ...(sortBy !== "published_date" ? { sort_by: sortBy } : {}),
+                  ...(sortOrder !== "desc" ? { sort_order: sortOrder } : {}),
+                }}
+              />
+              <button
+                onClick={handleResetFilters}
+                className="text-xs font-mono text-brivo-slate hover:text-brivo-navy flex items-center gap-1 transition-colors"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset</span>
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -1055,7 +1087,8 @@ function ExplorerContent() {
                         )}
                       </div>
 
-                      <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0 w-full sm:w-auto">
+                      <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                        <SaveRecordButton recordId={record.id} title={record.title} variant="icon" />
                         <button
                           type="button"
                           onClick={() => {
@@ -1063,7 +1096,7 @@ function ExplorerContent() {
                             setQuickLookRecord(record);
                             setIsQuickLookOpen(true);
                           }}
-                          className="w-full sm:w-auto px-3 py-2 sm:py-1 rounded-lg sm:rounded-full bg-brivo-paper hover:bg-brivo-mist text-brivo-slate hover:text-brivo-navy text-xs font-mono border border-brivo-navy/10 transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs min-h-[38px] sm:min-h-0"
+                          className="flex-1 sm:flex-initial sm:w-auto px-3 py-2 sm:py-1 rounded-lg sm:rounded-full bg-brivo-paper hover:bg-brivo-mist text-brivo-slate hover:text-brivo-navy text-xs font-mono border border-brivo-navy/10 transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs min-h-[38px] sm:min-h-0"
                           title="Quick Look preview"
                         >
                           <Eye className="w-3.5 h-3.5 text-brivo-slate shrink-0" />
@@ -1072,7 +1105,7 @@ function ExplorerContent() {
 
                         <Link
                           href={`/explorer/${record.id}`}
-                          className="w-full sm:w-auto px-3.5 py-2 sm:py-1 rounded-lg sm:rounded-full bg-brivo-navy hover:bg-brivo-navy/90 text-brivo-paper text-xs font-mono font-medium flex items-center justify-center gap-1 transition-all shadow-sm active:scale-95 min-h-[38px] sm:min-h-0"
+                          className="flex-1 sm:flex-initial sm:w-auto px-3.5 py-2 sm:py-1 rounded-lg sm:rounded-full bg-brivo-navy hover:bg-brivo-navy/90 text-brivo-paper text-xs font-mono font-medium flex items-center justify-center gap-1 transition-all shadow-sm active:scale-95 min-h-[38px] sm:min-h-0"
                         >
                           <span>Audit Dossier</span>
                           <ChevronRight className="w-3.5 h-3.5 text-brivo-cyan" />
@@ -1212,6 +1245,7 @@ function ExplorerContent() {
                           </td>
                           <td className="px-5 py-3.5 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-2">
+                              <SaveRecordButton recordId={r.id} title={r.title} variant="icon" />
                               <button
                                 type="button"
                                 onClick={(e) => {

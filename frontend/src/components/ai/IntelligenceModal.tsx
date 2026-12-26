@@ -21,6 +21,7 @@ import {
   Users,
   Download,
   Loader2,
+  Bookmark,
 } from "lucide-react";
 import { AIPaneSkeleton } from "@/components/common/Skeleton";
 import { toast } from "@/lib/toast";
@@ -28,6 +29,7 @@ import { synthesizeIntelligence } from "@/lib/api";
 import { SynthesisResponse } from "@/lib/types";
 import { formatINR, formatDate } from "@/lib/utils";
 import { generateSynthesisPdfReport } from "@/lib/pdfExport";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 interface IntelligenceModalProps {
   isOpen: boolean;
@@ -45,9 +47,12 @@ export function IntelligenceModal({
   const [initialLoading, setInitialLoading] = useState(false);
   const [isUpdatingMode, setIsUpdatingMode] = useState(false);
   const [data, setData] = useState<SynthesisResponse | null>(null);
+  const { saveBriefSnapshot } = useAuth();
   const [copied, setCopied] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [pdfDownloaded, setPdfDownloaded] = useState(false);
+  const [isSavingBrief, setIsSavingBrief] = useState(false);
+  const [briefSaved, setBriefSaved] = useState(false);
 
   const queryRef = useRef(query);
   queryRef.current = query;
@@ -567,6 +572,44 @@ ${data.compliance_takeaways.join("\n")}
               </span>
 
               <div className="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
+                {/* Save Brief to Workspace */}
+                <button
+                  onClick={async () => {
+                    if (!data || isSavingBrief) return;
+                    setIsSavingBrief(true);
+                    try {
+                      const ok = await saveBriefSnapshot({
+                        title: data.headline || query || "Regulatory Risk Brief",
+                        query,
+                        mode,
+                        snapshot: data,
+                      });
+                      if (ok) {
+                        setBriefSaved(true);
+                        setTimeout(() => setBriefSaved(false), 2500);
+                      }
+                    } catch {
+                      toast.error("Save Failed", "Unable to save AI brief.");
+                    } finally {
+                      setIsSavingBrief(false);
+                    }
+                  }}
+                  disabled={isSavingBrief || !data}
+                  className="flex-1 sm:flex-initial justify-center px-3.5 py-1.5 rounded-full bg-white hover:bg-brivo-paper border border-brivo-navy/15 hover:border-brivo-cyan/50 text-brivo-navy text-xs font-mono flex items-center gap-1.5 transition-all duration-150 ease-out shadow-xs active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-navy focus-visible:ring-offset-2"
+                  title="Archive this AI brief in your Workspace"
+                >
+                  {isSavingBrief ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-brivo-cyan" />
+                  ) : briefSaved ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  ) : (
+                    <Bookmark className="w-3.5 h-3.5 text-brivo-cyan" />
+                  )}
+                  <span className={briefSaved ? "text-emerald-700" : ""}>
+                    {briefSaved ? "Saved" : "Save Brief"}
+                  </span>
+                </button>
+
                 {/* Export Executive PDF Memo */}
                 <button
                   onClick={handleExportPdf}

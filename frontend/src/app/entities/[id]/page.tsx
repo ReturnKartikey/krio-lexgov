@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { getEntityDetail } from "@/lib/api";
 import { formatINR, formatDate } from "@/lib/utils";
+import { WatchEntityButton } from "@/components/workspace/WatchEntityButton";
 
 interface PageProps {
   params: { id: string };
@@ -62,25 +63,29 @@ export default async function EntityDetailPage({ params }: PageProps) {
       </div>
 
       {/* Header */}
-      <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[0.65rem] px-2 py-0.5 rounded bg-brivo-mist border border-brivo-cyan/30 text-brivo-navy uppercase font-medium">
-            {entity.entity_type}
-          </span>
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div className="space-y-3 min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[0.65rem] px-2 py-0.5 rounded bg-brivo-mist border border-brivo-cyan/30 text-brivo-navy uppercase font-medium">
+              {entity.entity_type}
+            </span>
+          </div>
+
+          <h1 className="text-2xl sm:text-4xl font-light tracking-tight text-brivo-navy flex items-center gap-3 font-sans break-words">
+            {entity.entity_type === "individual" ? (
+              <User className="w-7 h-7 sm:w-8 sm:h-8 text-brivo-navy shrink-0" />
+            ) : (
+              <Building2 className="w-7 h-7 sm:w-8 sm:h-8 text-brivo-navy shrink-0" />
+            )}
+            <span>{entity.name}</span>
+          </h1>
+
+          <p className="text-xs font-mono text-brivo-slate break-all">
+            Normalized Identifier: <code className="text-brivo-navy bg-brivo-paper border border-brivo-navy/10 px-1.5 py-0.5 rounded">{entity.normalized_name}</code>
+          </p>
         </div>
 
-        <h1 className="text-2xl sm:text-4xl font-light tracking-tight text-brivo-navy flex items-center gap-3 font-sans break-words">
-          {entity.entity_type === "individual" ? (
-            <User className="w-7 h-7 sm:w-8 sm:h-8 text-brivo-navy shrink-0" />
-          ) : (
-            <Building2 className="w-7 h-7 sm:w-8 sm:h-8 text-brivo-navy shrink-0" />
-          )}
-          <span>{entity.name}</span>
-        </h1>
-
-        <p className="text-xs font-mono text-brivo-slate break-all">
-          Normalized Identifier: <code className="text-brivo-navy bg-brivo-paper border border-brivo-navy/10 px-1.5 py-0.5 rounded">{entity.normalized_name}</code>
-        </p>
+        <WatchEntityButton entityId={entity.id} entityName={entity.name} className="self-start shrink-0" />
       </div>
 
       {/* Metrics Row */}

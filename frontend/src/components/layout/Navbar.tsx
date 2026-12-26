@@ -12,15 +12,23 @@ import {
   Menu,
   X,
   ArrowRight,
+  Bookmark,
+  LogOut,
+  Settings,
+  User,
 } from "lucide-react";
 import { prefetchTab } from "@/lib/api";
 import Image from "next/image";
 import { IntelligenceModal } from "@/components/ai/IntelligenceModal";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 export function Navbar() {
   const pathname = usePathname();
+  const { user, unreadWatchlistCount, logout } = useAuth();
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(() => {
     if (typeof window !== "undefined") {
       return window.scrollY > 40;
@@ -103,10 +111,31 @@ export function Navbar() {
     return () => window.removeEventListener("resize", handleResize);
   }, [updatePill]);
 
-  // Close mobile menu on route change
+  // Close mobile & account menus on route change
   useEffect(() => {
     setIsMobileMenuOpen(false);
+    setIsAccountOpen(false);
   }, [pathname]);
+
+  // Close account dropdown on outside click or Escape
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setIsAccountOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsAccountOpen(false);
+    };
+    if (isAccountOpen) {
+      document.addEventListener("mousedown", handleOutside);
+      document.addEventListener("keydown", handleEsc);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, [isAccountOpen]);
 
   // Scroll listener with RAF throttling and mount detection
   useEffect(() => {
@@ -139,15 +168,33 @@ export function Navbar() {
     return () => window.removeEventListener("krio-open-ai-modal", handleOpenAi);
   }, []);
 
+  if (pathname === "/login") {
+    return null;
+  }
+
+  const userInitials = user
+    ? user.full_name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((p) => p[0]?.toUpperCase())
+        .join("") || "U"
+    : "";
+
+  const loginHref =
+    pathname && pathname !== "/"
+      ? `/login?next=${encodeURIComponent(pathname)}`
+      : "/login?next=/workspace";
+
   return (
     <>
       {/* Dynamic Morphing Navigation Container (Fixed h-20 anchor eliminates layout shift & jitter) */}
       <header className="sticky top-0 z-40 w-full h-20 pointer-events-none flex flex-col items-center justify-start">
         <div
-          className="relative pointer-events-auto flex items-center justify-between select-none overflow-hidden"
+          className="relative pointer-events-auto flex items-center justify-between select-none overflow-visible"
           style={{
             width: isScrolled ? "calc(100% - 1.5rem)" : "100%",
-            maxWidth: isScrolled ? "540px" : "1360px",
+            maxWidth: isScrolled ? "660px" : "1360px",
             height: isScrolled ? "54px" : "80px",
             borderRadius: isScrolled ? "9999px" : "0px",
             paddingLeft: isScrolled ? "18px" : horizontalPadding,
@@ -286,6 +333,113 @@ export function Navbar() {
             </nav>
           </div>
 
+          {/* Desktop Right Wing - Auth / Workspace Account Menu */}
+          <div ref={accountMenuRef} className="relative z-20 hidden md:flex items-center justify-end shrink-0">
+            {!user ? (
+              <Link
+                href={loginHref}
+                className="px-3.5 py-1.5 rounded-full bg-white/85 hover:bg-white border border-brivo-navy/15 text-brivo-navy text-xs font-medium inline-flex items-center gap-1.5 shadow-2xs transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-cyan focus-visible:ring-offset-2 whitespace-nowrap"
+              >
+                <User className="w-3.5 h-3.5 text-brivo-slate" />
+                <span>Sign In</span>
+              </Link>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  aria-label="Open account menu"
+                  aria-expanded={isAccountOpen}
+                  onMouseDown={(e) => {
+                    if (e.button === 0) {
+                      e.preventDefault();
+                      setIsAccountOpen((prev) => !prev);
+                    }
+                  }}
+                  onClick={(e) => {
+                    if (e.detail === 0) setIsAccountOpen((prev) => !prev);
+                  }}
+                  className="relative h-9 pl-1.5 pr-3 rounded-full bg-white/90 hover:bg-white border border-brivo-navy/15 inline-flex items-center gap-2 text-xs font-medium text-brivo-navy shadow-2xs transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brivo-cyan focus-visible:ring-offset-2 cursor-pointer whitespace-nowrap"
+                >
+                  <span className="relative w-6 h-6 rounded-full bg-brivo-navy text-white font-mono text-xs flex items-center justify-center shrink-0">
+                    {userInitials}
+                    {unreadWatchlistCount > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-brivo-cyan border-2 border-white"
+                      />
+                    )}
+                  </span>
+                  <span className="max-w-[96px] truncate">{user.full_name.split(" ")[0]}</span>
+                </button>
+
+                <AnimatePresence>
+                  {isAccountOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.96, y: -4 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.96, y: -4 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      style={{ transformOrigin: "top right" }}
+                      className="absolute right-0 top-full mt-2 w-60 rounded-2xl bg-white border border-brivo-navy/10 shadow-[0_18px_40px_rgba(9,13,22,0.14),0_2px_8px_rgba(9,13,22,0.06)] p-1.5 z-50"
+                    >
+                      <div className="px-3 py-2.5 border-b border-brivo-navy/5 space-y-0.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-brivo-navy truncate">
+                            {user.full_name}
+                          </span>
+                          <span className="text-xs font-mono uppercase px-1.5 py-0.5 rounded bg-brivo-mist text-brivo-navy">
+                            {user.role}
+                          </span>
+                        </div>
+                        <p className="text-xs font-mono text-brivo-slate truncate">{user.email}</p>
+                      </div>
+
+                      <div className="py-1 space-y-0.5">
+                        <Link
+                          href="/workspace"
+                          onClick={() => setIsAccountOpen(false)}
+                          className="w-full px-3 py-2 rounded-xl hover:bg-brivo-paper text-xs text-brivo-navy flex items-center justify-between transition-colors"
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <Bookmark className="w-3.5 h-3.5 text-brivo-cyan" />
+                            <span>Workspace</span>
+                          </span>
+                          {unreadWatchlistCount > 0 && (
+                            <span className="px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-mono text-xs tabular-nums">
+                              {unreadWatchlistCount}
+                            </span>
+                          )}
+                        </Link>
+                        <Link
+                          href="/workspace?tab=settings"
+                          onClick={() => setIsAccountOpen(false)}
+                          className="w-full px-3 py-2 rounded-xl hover:bg-brivo-paper text-xs text-brivo-navy flex items-center gap-2 transition-colors"
+                        >
+                          <Settings className="w-3.5 h-3.5 text-brivo-slate" />
+                          <span>Account & Sessions</span>
+                        </Link>
+                      </div>
+
+                      <div className="pt-1 border-t border-brivo-navy/5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsAccountOpen(false);
+                            logout("/");
+                          }}
+                          className="w-full px-3 py-2 rounded-xl hover:bg-rose-50 text-xs text-rose-700 flex items-center gap-2 transition-colors cursor-pointer"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>Sign Out</span>
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </>
+            )}
+          </div>
+
           {/* Mobile Hamburger Toggle (Always visible on mobile) */}
           <div className="relative z-10 md:hidden flex items-center justify-end shrink-0">
             <button
@@ -348,8 +502,8 @@ export function Navbar() {
                 })}
               </div>
 
-              {/* Mobile Quick Action */}
-              <div className="pt-1.5 border-t border-black/[0.06]">
+              {/* Mobile Quick Actions */}
+              <div className="pt-1.5 border-t border-black/[0.06] space-y-1.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -361,6 +515,42 @@ export function Navbar() {
                   <Sparkles className="w-4 h-4 text-brivo-cyan shrink-0" />
                   <span>AI Precedent & Risk Brief</span>
                 </button>
+
+                {!user ? (
+                  <Link
+                    href={loginHref}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-brivo-navy text-white font-sans text-xs font-medium flex items-center justify-between min-h-[44px]"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <User className="w-4 h-4 text-blue-400" />
+                      <span>Sign In / Workspace</span>
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5 text-blue-400" />
+                  </Link>
+                ) : (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <Link
+                      href="/workspace"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="px-3 py-2.5 rounded-xl bg-brivo-navy text-white font-sans text-xs font-medium flex items-center justify-center gap-1.5 min-h-[44px]"
+                    >
+                      <Bookmark className="w-3.5 h-3.5 text-blue-400" />
+                      <span>Workspace</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        logout("/");
+                      }}
+                      className="px-3 py-2.5 rounded-xl bg-white border border-rose-200 text-rose-700 font-sans text-xs font-medium flex items-center justify-center gap-1.5 min-h-[44px] cursor-pointer"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                )}
               </div>
             </motion.div>
           )}

@@ -12,6 +12,9 @@ const POLICY_ROUTES = ["/contact", "/cookie-policy", "/privacy-policy", "/terms"
 export function Footer() {
   const pathname = usePathname();
   const normalizedPath = (pathname || "").replace(/\/$/, "") || "/";
+  if (normalizedPath === "/login") {
+    return null;
+  }
   const isPolicyPage = POLICY_ROUTES.includes(normalizedPath);
 
   return (

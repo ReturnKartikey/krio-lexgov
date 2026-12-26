@@ -19,6 +19,7 @@ import {
 import { JsonViewer } from "@/components/common/JsonViewer";
 import { SynthesizeButton } from "@/components/ai/SynthesizeButton";
 import { ExportPdfButton } from "@/components/common/ExportPdfButton";
+import { SaveRecordButton } from "@/components/workspace/SaveRecordButton";
 import { getRecordDetail } from "@/lib/api";
 import { formatINR, formatDate, formatCleanSummary } from "@/lib/utils";
 
@@ -65,6 +66,7 @@ export default async function RecordDetailPage({ params }: PageProps) {
         </Link>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <SaveRecordButton recordId={record.id} title={record.title} />
           <ExportPdfButton record={record} variant="compact" />
           <span className="font-mono text-[0.65rem] px-2.5 py-1 rounded-md bg-brivo-paper border border-brivo-navy/15 text-brivo-navy font-semibold">
             {record.external_id}
