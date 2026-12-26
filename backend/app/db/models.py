@@ -6,6 +6,7 @@ from datetime import UTC, date, datetime
 from typing import Any, Optional
 
 from sqlalchemy import (
+    Boolean,
     Date,
     DateTime,
     ForeignKey,
@@ -14,6 +15,7 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -325,3 +327,145 @@ class CrawlState(Base):
 
     # Relationships
     source: Mapped["Source"] = relationship("Source", back_populates="crawl_state")
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[uuid.UUID] = mapped_column(SafeUUID, primary_key=True, default=uuid.uuid4)
+    email: Mapped[str] = mapped_column(String(320), nullable=False, unique=True, index=True)
+    full_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    role: Mapped[str] = mapped_column(
+        String(32), default="analyst", nullable=False, index=True
+    )  # analyst | admin
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    # Relationships
+    sessions: Mapped[list["UserSession"]] = relationship(
+        "UserSession", back_populates="user", cascade="all, delete-orphan"
+    )
+    saved_records: Mapped[list["SavedRecord"]] = relationship(
+        "SavedRecord", back_populates="user", cascade="all, delete-orphan"
+    )
+    watched_entities: Mapped[list["WatchedEntity"]] = relationship(
+        "WatchedEntity", back_populates="user", cascade="all, delete-orphan"
+    )
+    saved_views: Mapped[list["SavedView"]] = relationship(
+        "SavedView", back_populates="user", cascade="all, delete-orphan"
+    )
+    saved_briefs: Mapped[list["SavedBrief"]] = relationship(
+        "SavedBrief", back_populates="user", cascade="all, delete-orphan"
+    )
+
+
+class UserSession(Base):
+    __tablename__ = "user_sessions"
+
+    id: Mapped[uuid.UUID] = mapped_column(SafeUUID, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        SafeUUID, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
+    user_agent: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+
+    user: Mapped["User"] = relationship("User", back_populates="sessions")
+
+
+class SavedRecord(Base):
+    __tablename__ = "saved_records"
+
+    id: Mapped[uuid.UUID] = mapped_column(SafeUUID, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        SafeUUID, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    record_id: Mapped[uuid.UUID] = mapped_column(
+        SafeUUID, ForeignKey("records.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    matter_tag: Mapped[str] = mapped_column(String(80), default="Saved", nullable=False, index=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+        nullable=False,
+    )
+
+    user: Mapped["User"] = relationship("User", back_populates="saved_records")
+    record: Mapped["Record"] = relationship("Record")
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "record_id", name="uq_saved_record_user_record"),
+    )
+
+
+class WatchedEntity(Base):
+    __tablename__ = "watched_entities"
+
+    id: Mapped[uuid.UUID] = mapped_column(SafeUUID, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        SafeUUID, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    entity_id: Mapped[uuid.UUID] = mapped_column(
+        SafeUUID, ForeignKey("entities.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    last_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+
+    user: Mapped["User"] = relationship("User", back_populates="watched_entities")
+    entity: Mapped["Entity"] = relationship("Entity")
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "entity_id", name="uq_watched_entity_user_entity"),
+    )
+
+
+class SavedView(Base):
+    __tablename__ = "saved_views"
+
+    id: Mapped[uuid.UUID] = mapped_column(SafeUUID, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        SafeUUID, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    filters: Mapped[dict[str, Any]] = mapped_column(SafeJSON, default=dict, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+
+    user: Mapped["User"] = relationship("User", back_populates="saved_views")
+
+
+class SavedBrief(Base):
+    __tablename__ = "saved_briefs"
+
+    id: Mapped[uuid.UUID] = mapped_column(SafeUUID, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        SafeUUID, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    title: Mapped[str] = mapped_column(String(240), nullable=False)
+    query: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    mode: Mapped[str] = mapped_column(String(50), default="risk_brief", nullable=False)
+    snapshot: Mapped[dict[str, Any]] = mapped_column(SafeJSON, default=dict, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
+
+    user: Mapped["User"] = relationship("User", back_populates="saved_briefs")
