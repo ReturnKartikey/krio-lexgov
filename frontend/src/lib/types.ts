@@ -184,7 +184,89 @@ export interface SynthesisResponse {
   applicable_statutes: string[];
   precedents: PrecedentCase[];
   compliance_takeaways: string[];
-  risk_level: "HIGH" | "MEDIUM" | "MODERATE";
+  risk_level: "HIGH" | "MEDIUM" | "MODERATE" | "LOW";
   confidence_score: number;
   generated_at: string;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  full_name: string;
+  role: "analyst" | "admin" | string;
+  is_active: boolean;
+  created_at: string;
+  last_login_at?: string | null;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+  remember_me?: boolean;
+}
+
+export interface RegisterPayload {
+  email: string;
+  full_name: string;
+  password: string;
+  remember_me?: boolean;
+}
+
+export interface SessionItem {
+  id: string;
+  user_agent?: string | null;
+  created_at: string;
+  expires_at: string;
+  is_current: boolean;
+}
+
+export interface SavedRecordItem {
+  id: string;
+  record_id: string;
+  matter_tag: string;
+  note?: string | null;
+  created_at: string;
+  updated_at: string;
+  record: RecordListItem;
+}
+
+export interface WatchedEntityItem {
+  id: string;
+  entity_id: string;
+  name: string;
+  normalized_name: string;
+  entity_type: string;
+  record_count: number;
+  total_penalty_amount: number;
+  last_seen_at: string;
+  created_at: string;
+  new_orders_count: number;
+  recent_matches: RecordListItem[];
+}
+
+export interface SavedViewItem {
+  id: string;
+  name: string;
+  filters: Record<string, string>;
+  created_at: string;
+}
+
+export interface SavedBriefItem {
+  id: string;
+  title: string;
+  query: string;
+  mode: string;
+  snapshot: SynthesisResponse;
+  created_at: string;
+}
+
+export interface WorkspaceSummaryResponse {
+  saved_records_count: number;
+  watched_entities_count: number;
+  saved_views_count: number;
+  saved_briefs_count: number;
+  unread_watchlist_count: number;
+  saved_record_ids: string[];
+  watched_entity_ids: string[];
+  saved_views: SavedViewItem[];
 }
