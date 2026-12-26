@@ -727,7 +727,7 @@ export function WorkspaceView() {
                     <Bell className="w-7 h-7 text-brivo-slate/60 mx-auto" />
                     <h3 className="text-sm font-medium text-brivo-navy">Your watchlist is empty</h3>
                     <p className="text-xs text-brivo-slate max-w-sm mx-auto">
-                      Open any entity profile and click Follow Entity to monitor newly linked enforcement orders here.
+                      Open any entity profile and click Watch Entity to monitor newly linked enforcement orders here.
                     </p>
                     <Link
                       href="/entities"
